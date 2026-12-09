@@ -158,8 +158,7 @@ input:hover,select:hover{border-color:var(--soft)}
 </div>
 <div class="facts" id="facts"></div>
 <div class="win card" id="win-card">
-<p id="win"></p>
-<div class="slide"><label for="slider">Not sure of the time? Slide to try another · समय बदलें</label>
+<div class="slide"><label for="slider">Try a different birth time · समय बदलें</label>
 <input type="range" id="slider" min="-90" max="90" step="1" value="0">
 <div class="srow"><span id="slider-v"></span><button type="button" class="btn ghost" id="slider-reset">Reset time</button></div></div>
 </div>
@@ -181,7 +180,7 @@ input:hover,select:hover{border-color:var(--soft)}
 .fact:nth-child(1){background:var(--blush)}.fact:nth-child(2){background:var(--butter)}.fact:nth-child(3){background:var(--mint)}.fact:nth-child(4){background:var(--sky)}.fact:nth-child(5){background:var(--blush)}
 .fact small{display:block;color:var(--soft);font-size:13px}
 .fact b{display:block;font-family:var(--disp);font-weight:400;font-size:30px;line-height:1.1;margin:6px 0 4px}
-.win{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:center;border:1px solid var(--line)}
+.win{border:1px solid var(--line);max-width:560px}
 .win p{margin:0}
 .slide{display:grid;gap:6px}
 .slide label{font-weight:600}
@@ -300,34 +299,40 @@ button.tr:hover{background:var(--bg)}
 <section class="band g-butter" id="charts" aria-labelledby="h-charts">
 <div class="wrap">
 <div class="sh"><svg viewBox="0 0 60 60" aria-hidden="true"><rect x="6" y="6" width="48" height="48" rx="6"/><path d="M30 6 54 30 30 54 6 30Z M6 6l48 48M54 6 6 54"/></svg>
-<div><h2 id="h-charts">The charts <span class="h">कुंडलियाँ</span></h2><p class="dek">Read the Lagna chart first. Then pick any divisional chart on the right; each zooms into one part of life and comes with a reading below.</p></div></div>
-<div class="charts">
-<div class="card chart cut"><h3>Lagna chart (D1) <span class="h3h">लग्न कुंडली</span></h3><p class="small">Where every planet sat at birth. * means retrograde.</p><div id="c-d1"></div></div>
-<div class="card chart cut cut2"><label class="pick"><span class="sr">Choose a chart</span><select id="sel-chart"></select></label><div class="chips" id="chips" role="tablist" aria-label="Divisional charts"></div><p class="small" id="c-about"></p><div id="c-d2"></div></div>
-</div>
+<div><h2 id="h-charts">Your charts, one area of life at a time <span class="h">कुंडलियाँ</span></h2><p class="dek">Start with the whole-life chart, then pick what you want to look into: marriage, career, money, children and more.</p></div></div>
+<div class="chips" id="chips" role="tablist" aria-label="Choose an area of life"></div>
+<div class="viewer">
+<div class="card brief"><h3>What this chart is for</h3><p id="c-brief"></p></div>
+<div class="card chart cut"><p class="topic" id="c-topic"></p><h3 id="c-title"></h3><div id="c-d2"></div><p class="small key">* retrograde · numbers are signs, 1 Mesha to 12 Meena</p></div>
 <div class="card read" id="reading" aria-live="polite"></div>
+</div>
 </div>
 </section>
 <style>
-.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
-.chart h3{font-size:30px}
-.cut2{box-shadow:-10px 10px 0 color-mix(in srgb,var(--red) 18%,transparent)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.chips button{display:grid;text-align:left;min-height:52px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:16px;padding:8px 14px;cursor:pointer;transition:transform .15s,background .2s}
+.chips button:hover{transform:translateY(-2px);background:var(--blush)}
+.chips button b{font-weight:600;font-size:15px;line-height:1.2}
+.chips button small{font-size:13px;color:var(--soft)}
+.chips button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chips button[aria-selected=true] small{color:color-mix(in srgb,var(--bg) 70%,transparent)}
+.viewer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"chart brief" "chart read";grid-template-rows:auto 1fr;gap:20px 28px;align-items:start}
+.viewer .brief{grid-area:brief}.viewer .chart{grid-area:chart}.viewer .read{grid-area:read}
+.topic{margin:0;font-size:14px;font-weight:600;color:var(--red)}
+.chart h3{font-size:clamp(30px,3vw,40px);margin:2px 0 14px}
 .h3h{font-family:var(--hi);font-size:.6em;color:var(--red)}
-.chart .small{margin:4px 0 12px}
 .chart svg{display:block;width:100%;height:auto}
 .chart svg text{font-family:Hind,"Noto Sans Devanagari",sans-serif}
-.pick select{height:48px;font-family:var(--disp);font-size:24px;border-radius:14px}
-.chips{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 0 2px;scrollbar-width:thin}
-.chips button{flex:none;scroll-snap-align:start;min-height:38px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:0 14px;cursor:pointer;font-size:14px;transition:background .2s}
-.chips button:hover{background:var(--butter)}
-.chips button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.read{margin-top:24px}
-.read h3{font-size:30px;margin-bottom:8px}
-.read ul{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:10px;columns:2}
+.key{margin:10px 0 0}
+.side{display:grid;gap:20px}
+.brief{background:var(--blush)}
+.brief h3,.read h3{font-size:28px;margin-bottom:8px}
+.brief p{margin:0;font-size:18px}
+.read ul{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:10px}
 .read li{padding-left:22px;position:relative}
 .read li::before{content:"";position:absolute;left:2px;top:.62em;width:8px;height:8px;border-radius:50%;border:1.5px solid var(--red)}
 .verdict{display:inline-block;padding:3px 14px;border-radius:999px;background:var(--butter);font-weight:600;font-size:14px}
-@media(max-width:760px){.charts{grid-template-columns:1fr}}
+@media(max-width:900px){.viewer{grid-template-columns:1fr;grid-template-areas:"brief" "chart" "read"}.chips{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.chips button{flex:none;scroll-snap-align:start}}
 </style>
 
 <section class="band g-white" id="planets" aria-labelledby="h-planets">
@@ -442,11 +447,11 @@ td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
 <section class="band g-white" id="library" aria-labelledby="h-lib">
 <div class="wrap">
 <div class="sh"><svg viewBox="0 0 60 60" aria-hidden="true"><rect x="10" y="16" width="34" height="34" rx="4"/><path d="M16 10h34v34"/><path d="M27 16 44 33 27 50 10 33Z"/></svg>
-<div><h2 id="h-lib">All 17 charts at a glance <span class="h">वर्ग कुंडलियाँ</span></h2><p class="dek">What each chart shows, its Lagna, and how fast it changes with birth time. Open any of them to see it drawn with its reading.</p></div></div>
+<div><h2 id="h-lib">Every chart in one line <span class="h">वर्ग कुंडलियाँ</span></h2><p class="dek">A quick verdict for each area of life, from all 17 charts. Tap a row to see that chart drawn and read in full.</p></div></div>
 <div class="card scroll"><table id="t-varga" class="vtable"></table></div>
 </div>
 </section>
-<style>.vtable button{min-height:38px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:999px;padding:0 16px;cursor:pointer;font-weight:600;transition:transform .15s}.vtable button:hover{transform:translateY(-2px)}</style>
+<style>.vtable tbody tr{cursor:pointer;transition:background .2s}.vtable tbody tr:hover{background:var(--butter)}.vd{display:inline-block;padding:2px 12px;border-radius:999px;font-size:14px;font-weight:600;white-space:nowrap}.vd.g{background:var(--mint)}.vd.m{background:var(--butter)}.vd.b{background:var(--blush)}</style>
 <section class="printonly" id="print-charts"></section>
 </main>
 
@@ -472,7 +477,7 @@ td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
 .printonly{display:none}
 @media(max-width:760px){.fgrid{grid-template-columns:1fr}}
 @media print{
-.nav,.hero,.acts,.slide,#milan-sec form,#milan-sec .mrow,.chips,.pick,.foot,.all,.vtable button{display:none!important}
+.nav,.hero,.acts,.slide,#milan-sec form,#milan-sec .mrow,.chips,.foot,.all{display:none!important}
 .band{padding:18px 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .printonly{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:0 18px;break-before:page}
 .card,.yc,.sec,table{break-inside:avoid}
