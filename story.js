@@ -25,13 +25,12 @@ var Story = (function () {
     if (t) { e.preventDefault(); goTo(t); }
   });
 
-  function inkify(svg) { return svg.replace(/<(path|circle|ellipse|rect|line)\b/g, '<$1 pathLength="100"'); }
 
   function set(list) {
     scenes = list;
     var box = $("scrolly"); if (!box) return;
     box.style.setProperty("--n", Math.max(3, list.length));
-    $("st-art").innerHTML = list.map(function (s) { return inkify(s.art); }).join("");
+    $("st-art").innerHTML = list.map(function (s) { return s.art; }).join("");
     $("st-l").innerHTML = list.map(function (s) { return "<span>" + s.l + "</span>"; }).join("");
     $("st-r").innerHTML = list.map(function (s) { return "<span>" + s.r + "</span>"; }).join("");
     $("st-sub").innerHTML = list.map(function (s) { return "<span>" + s.sub + "</span>"; }).join("");
@@ -44,6 +43,11 @@ var Story = (function () {
     els.ink = els.svg.map(function (s) { return Array.prototype.slice.call(s.querySelectorAll(".ink *")); });
     els.blob = els.svg.map(function (s) { return s.querySelector(".blob"); });
     lastTint = "";
+    var t = $("h-now");
+    if (t && !t._obs && "IntersectionObserver" in window) {
+      t._obs = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) t.classList.add("in"); }); }, {threshold: 0.3});
+      t._obs.observe(t);
+    } else if (t && !("IntersectionObserver" in window)) t.classList.add("in");
     update();
   }
 
@@ -70,6 +74,13 @@ var Story = (function () {
       els.r[i].style.transform = "translate(" + (reduce ? 0 : d * 40).toFixed(1) + "px," + ty.toFixed(1) + "px)";
       els.sub[i].style.transform = "translateY(" + (ty * 0.5).toFixed(1) + "px)";
     }
+    var e = reduce ? (pos > 0.6 ? 1 : 0) : clamp((pos - 0.3) / 0.45, 0, 1), hero = $("st-hero");
+    if (hero) {
+      hero.style.opacity = (1 - e).toFixed(3);
+      hero.style.transform = "translateY(" + (-e * 14).toFixed(2) + "vh) scale(" + (1 - 0.18 * e).toFixed(3) + ")";
+      hero.style.visibility = e >= 1 ? "hidden" : "visible";
+    }
+    var kk = $("st-kick"); if (kk) kk.style.opacity = e.toFixed(3);
     var cur = scenes[clamp(Math.floor(pos), 0, n - 1)];
     if (cur && cur.tint !== lastTint) { lastTint = cur.tint; $("now").style.backgroundColor = "var(--" + cur.tint + ")"; }
   }

@@ -1,40 +1,58 @@
 {
-const J = Jyotish, D = KD;
+const J = Jyotish, D = KDL;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const IST = 5.5 * 3600000, YR = 365.25 * 864e5;
 
-const CITIES = [["Agra",27.18,78.01],["Ahmedabad",23.02,72.57],["Ajmer",26.45,74.64],["Aligarh",27.88,78.08],["Amritsar",31.63,74.87],["Aurangabad",19.88,75.34],["Ayodhya",26.80,82.20],["Azamgarh",26.07,83.18],["Bareilly",28.37,79.43],["Bengaluru",12.97,77.59],["Bhagalpur",25.24,86.97],["Bhopal",23.26,77.41],["Bhubaneswar",20.30,85.82],["Bikaner",28.02,73.31],["Chandigarh",30.73,76.78],["Chennai",13.08,80.27],["Coimbatore",11.02,76.96],["Cuttack",20.46,85.88],["Dehradun",30.32,78.03],["Delhi",28.61,77.21],["Dhanbad",23.80,86.43],["Faridabad",28.41,77.32],["Fatehpur",25.93,80.81],["Gangtok",27.33,88.61],["Gaya",24.79,85.00],["Ghaziabad",28.67,77.45],["Gorakhpur",26.76,83.37],["Gurugram",28.46,77.03],["Guwahati",26.14,91.74],["Gwalior",26.22,78.18],["Haridwar",29.95,78.16],["Hyderabad",17.39,78.49],["Imphal",24.82,93.94],["Indore",22.72,75.86],["Jabalpur",23.18,79.99],["Jaipur",26.91,75.79],["Jalandhar",31.33,75.58],["Jammu",32.73,74.86],["Jamshedpur",22.80,86.20],["Jaunpur",25.75,82.68],["Jhansi",25.45,78.57],["Jodhpur",26.24,73.02],["Kanpur",26.45,80.33],["Kaushambi",25.53,81.38],["Kochi",9.93,76.27],["Kolkata",22.57,88.36],["Kota",25.21,75.86],["Kozhikode",11.26,75.78],["Lucknow",26.85,80.95],["Ludhiana",30.90,75.86],["Madurai",9.93,78.12],["Mangaluru",12.91,74.86],["Mathura",27.49,77.67],["Meerut",28.98,77.71],["Mirzapur",25.15,82.57],["Moradabad",28.84,78.77],["Mumbai",19.08,72.88],["Muzaffarpur",26.12,85.39],["Mysuru",12.30,76.64],["Nagpur",21.15,79.09],["Nashik",20.00,73.79],["Noida",28.54,77.39],["Panaji",15.49,73.83],["Patna",25.59,85.14],["Pratapgarh (UP)",25.90,81.95],["Prayagraj (Allahabad)",25.4358,81.8463],["Puducherry",11.94,79.81],["Pune",18.52,73.86],["Raipur",21.25,81.63],["Rajkot",22.30,70.80],["Ranchi",23.34,85.31],["Rewa",24.53,81.30],["Rishikesh",30.09,78.27],["Satna",24.60,80.83],["Shillong",25.58,91.89],["Shimla",31.10,77.17],["Siliguri",26.73,88.40],["Srinagar",34.08,74.80],["Sultanpur",26.26,82.07],["Surat",21.17,72.83],["Thiruvananthapuram",8.52,76.94],["Tiruchirappalli",10.79,78.70],["Udaipur",24.59,73.71],["Vadodara",22.31,73.18],["Varanasi",25.32,82.97],["Vijayawada",16.51,80.65],["Visakhapatnam",17.69,83.22]];
-const SIGN = ["Mesha","Vrishabha","Mithuna","Karka","Simha","Kanya","Tula","Vrishchika","Dhanu","Makara","Kumbha","Meena"];
+const CITIES = [["Agra",27.18,78.01,"आगरा"],["Ahmedabad",23.02,72.57,"अहमदाबाद"],["Ajmer",26.45,74.64,"अजमेर"],["Aligarh",27.88,78.08,"अलीगढ़"],["Amritsar",31.63,74.87,"अमृतसर"],["Aurangabad",19.88,75.34,"औरंगाबाद"],["Ayodhya",26.80,82.20,"अयोध्या"],["Azamgarh",26.07,83.18,"आज़मगढ़"],["Bareilly",28.37,79.43,"बरेली"],["Bengaluru",12.97,77.59,"बेंगलुरु"],["Bhagalpur",25.24,86.97,"भागलपुर"],["Bhopal",23.26,77.41,"भोपाल"],["Bhubaneswar",20.30,85.82,"भुवनेश्वर"],["Bikaner",28.02,73.31,"बीकानेर"],["Chandigarh",30.73,76.78,"चंडीगढ़"],["Chennai",13.08,80.27,"चेन्नई"],["Coimbatore",11.02,76.96,"कोयंबटूर"],["Cuttack",20.46,85.88,"कटक"],["Dehradun",30.32,78.03,"देहरादून"],["Delhi",28.61,77.21,"दिल्ली"],["Dhanbad",23.80,86.43,"धनबाद"],["Faridabad",28.41,77.32,"फ़रीदाबाद"],["Fatehpur",25.93,80.81,"फ़तेहपुर"],["Gangtok",27.33,88.61,"गंगटोक"],["Gaya",24.79,85.00,"गया"],["Ghaziabad",28.67,77.45,"ग़ाज़ियाबाद"],["Gorakhpur",26.76,83.37,"गोरखपुर"],["Gurugram",28.46,77.03,"गुरुग्राम"],["Guwahati",26.14,91.74,"गुवाहाटी"],["Gwalior",26.22,78.18,"ग्वालियर"],["Haridwar",29.95,78.16,"हरिद्वार"],["Hyderabad",17.39,78.49,"हैदराबाद"],["Imphal",24.82,93.94,"इंफाल"],["Indore",22.72,75.86,"इंदौर"],["Jabalpur",23.18,79.99,"जबलपुर"],["Jaipur",26.91,75.79,"जयपुर"],["Jalandhar",31.33,75.58,"जालंधर"],["Jammu",32.73,74.86,"जम्मू"],["Jamshedpur",22.80,86.20,"जमशेदपुर"],["Jaunpur",25.75,82.68,"जौनपुर"],["Jhansi",25.45,78.57,"झांसी"],["Jodhpur",26.24,73.02,"जोधपुर"],["Kanpur",26.45,80.33,"कानपुर"],["Kaushambi",25.53,81.38,"कौशांबी"],["Kochi",9.93,76.27,"कोच्चि"],["Kolkata",22.57,88.36,"कोलकाता"],["Kota",25.21,75.86,"कोटा"],["Kozhikode",11.26,75.78,"कोझिकोड"],["Lucknow",26.85,80.95,"लखनऊ"],["Ludhiana",30.90,75.86,"लुधियाना"],["Madurai",9.93,78.12,"मदुरै"],["Mangaluru",12.91,74.86,"मंगलुरु"],["Mathura",27.49,77.67,"मथुरा"],["Meerut",28.98,77.71,"मेरठ"],["Mirzapur",25.15,82.57,"मिर्ज़ापुर"],["Moradabad",28.84,78.77,"मुरादाबाद"],["Mumbai",19.08,72.88,"मुंबई"],["Muzaffarpur",26.12,85.39,"मुज़फ़्फ़रपुर"],["Mysuru",12.30,76.64,"मैसूरु"],["Nagpur",21.15,79.09,"नागपुर"],["Nashik",20.00,73.79,"नासिक"],["Noida",28.54,77.39,"नोएडा"],["Panaji",15.49,73.83,"पणजी"],["Patna",25.59,85.14,"पटना"],["Pratapgarh (UP)",25.90,81.95,"प्रतापगढ़ (उ.प्र.)"],["Prayagraj (Allahabad)",25.4358,81.8463,"प्रयागराज (इलाहाबाद)"],["Puducherry",11.94,79.81,"पुदुच्चेरी"],["Pune",18.52,73.86,"पुणे"],["Raipur",21.25,81.63,"रायपुर"],["Rajkot",22.30,70.80,"राजकोट"],["Ranchi",23.34,85.31,"रांची"],["Rewa",24.53,81.30,"रीवा"],["Rishikesh",30.09,78.27,"ऋषिकेश"],["Satna",24.60,80.83,"सतना"],["Shillong",25.58,91.89,"शिलांग"],["Shimla",31.10,77.17,"शिमला"],["Siliguri",26.73,88.40,"सिलीगुड़ी"],["Srinagar",34.08,74.80,"श्रीनगर"],["Sultanpur",26.26,82.07,"सुल्तानपुर"],["Surat",21.17,72.83,"सूरत"],["Thiruvananthapuram",8.52,76.94,"तिरुवनंतपुरम"],["Tiruchirappalli",10.79,78.70,"तिरुचिरापल्ली"],["Udaipur",24.59,73.71,"उदयपुर"],["Vadodara",22.31,73.18,"वडोदरा"],["Varanasi",25.32,82.97,"वाराणसी"],["Vijayawada",16.51,80.65,"विजयवाड़ा"],["Visakhapatnam",17.69,83.22,"विशाखापत्तनम"]];
+const SIGN_RO = ["Mesha","Vrishabha","Mithuna","Karka","Simha","Kanya","Tula","Vrishchika","Dhanu","Makara","Kumbha","Meena"];
 const SIGN_HI = ["मेष","वृषभ","मिथुन","कर्क","सिंह","कन्या","तुला","वृश्चिक","धनु","मकर","कुंभ","मीन"];
 const SIGN_EN = ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"];
 const LORD = ["Mars","Venus","Mercury","Moon","Sun","Mercury","Venus","Mars","Jupiter","Saturn","Saturn","Jupiter"];
-const NAK = ["Ashwini","Bharani","Krittika","Rohini","Mrigashira","Ardra","Punarvasu","Pushya","Ashlesha","Magha","Purva Phalguni","Uttara Phalguni","Hasta","Chitra","Swati","Vishakha","Anuradha","Jyeshtha","Mula","Purva Ashadha","Uttara Ashadha","Shravana","Dhanishta","Shatabhisha","Purva Bhadrapada","Uttara Bhadrapada","Revati"];
+const NAK_RO = ["Ashwini","Bharani","Krittika","Rohini","Mrigashira","Ardra","Punarvasu","Pushya","Ashlesha","Magha","Purva Phalguni","Uttara Phalguni","Hasta","Chitra","Swati","Vishakha","Anuradha","Jyeshtha","Mula","Purva Ashadha","Uttara Ashadha","Shravana","Dhanishta","Shatabhisha","Purva Bhadrapada","Uttara Bhadrapada","Revati"];
 const NAK_HI = ["अश्विनी","भरणी","कृत्तिका","रोहिणी","मृगशिरा","आर्द्रा","पुनर्वसु","पुष्य","आश्लेषा","मघा","पूर्वा फाल्गुनी","उत्तरा फाल्गुनी","हस्त","चित्रा","स्वाति","विशाखा","अनुराधा","ज्येष्ठा","मूल","पूर्वाषाढ़ा","उत्तराषाढ़ा","श्रवण","धनिष्ठा","शतभिषा","पूर्वा भाद्रपद","उत्तरा भाद्रपद","रेवती"];
+const MON_EN = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const MON_HI = ["जनवरी","फ़रवरी","मार्च","अप्रैल","मई","जून","जुलाई","अगस्त","सितंबर","अक्टूबर","नवंबर","दिसंबर"];
+/* Display tables: swapped in place when the language changes, so every reader sees the right script. */
+const SIGN = SIGN_RO.slice(), NAK = NAK_RO.slice(), MON = MON_EN.slice();
 const PL = ["Lagna","Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn","Rahu","Ketu"];
 const SEVEN = ["Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn"];
 const PN = {Lagna:["Lagna","लग्न","Asc","ल"],Sun:["Surya","सूर्य","Su","सू"],Moon:["Chandra","चंद्र","Mo","चं"],Mars:["Mangal","मंगल","Ma","मं"],Mercury:["Budh","बुध","Me","बु"],Jupiter:["Guru","गुरु","Ju","गु"],Venus:["Shukra","शुक्र","Ve","शु"],Saturn:["Shani","शनि","Sa","श"],Rahu:["Rahu","राहु","Ra","रा"],Ketu:["Ketu","केतु","Ke","के"]};
 const EXALT = {Sun:0,Moon:1,Mars:9,Mercury:5,Jupiter:3,Venus:11,Saturn:6};
 const OWN = {Sun:[4],Moon:[3],Mars:[0,7],Mercury:[2,5],Jupiter:[8,11],Venus:[1,6],Saturn:[9,10]};
 const COMB = {Moon:12,Mars:17,Mercury:14,Jupiter:11,Venus:10,Saturn:15};
-const BEAD = {Sun:"12-mukhi (or 1-mukhi)",Moon:"2-mukhi",Mars:"3-mukhi",Mercury:"4-mukhi",Jupiter:"5-mukhi",Venus:"6-mukhi",Saturn:"7-mukhi",Rahu:"8-mukhi",Ketu:"9-mukhi"};
-const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const BEAD = {Sun:["12-mukhi (or 1-mukhi)","12 मुखी (या 1 मुखी)"],Moon:["2-mukhi","2 मुखी"],Mars:["3-mukhi","3 मुखी"],Mercury:["4-mukhi","4 मुखी"],Jupiter:["5-mukhi","5 मुखी"],Venus:["6-mukhi","6 मुखी"],Saturn:["7-mukhi","7 मुखी"],Rahu:["8-mukhi","8 मुखी"],Ketu:["9-mukhi","9 मुखी"]};
 const ORD = n => n + (["th","st","nd","rd"][(n % 100 - 20) % 10] || ["th","st","nd","rd"][n % 100] || "th");
+const OH = n => n + "वें", OV = n => n + "वां";
+const hiOn = () => LANG === "hi";
+const nm = k => PN[k][hiOn() ? 1 : 0];
+const bead = k => BEAD[k][hiOn() ? 1 : 0];
+const list = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + L(" and ", " और ") + a[a.length - 1];
+const TAG = {exalted: ["exalted · उच्च", "उच्च"], debilitated: ["debilitated · नीच", "नीच"], own: ["own sign · स्वराशि", "स्वराशि"], retro: ["retrograde · वक्री", "वक्री"], combust: ["combust · अस्त", "अस्त"]};
+const VLAB = {"Mostly supportive": "ज़्यादातर अनुकूल", "Mixed": "मिला-जुला", "Needs care": "ध्यान चाहिए"};
+const vlab = v => hiOn() ? VLAB[v] : v;
+const RIBC = {Sun: "#f7c948", Moon: "#b9d0f2", Mars: "#f4a390", Mercury: "#9fd8b6", Jupiter: "#f2b36b", Venus: "#f5b8cf", Saturn: "#a8b4da", Rahu: "#c6b2e8", Ketu: "#dcc39d"};
 
-let lang = "en", res = null, base = null, offset = 0, chartSel = "D9", mdSel = null;
+let res = null, base = null, offset = 0, chartSel = "D9", mdSel = null;
 const PR = Predict({SIGN, PN, LORD, EXALT, OWN, ORD, fmtMon: d => fmtMon(d)});
-try { lang = localStorage.getItem("kundali.lang") || "en"; chartSel = localStorage.getItem("kundali.chart") || "D1"; } catch (e) {}
+try { LANG = localStorage.getItem("kundali.lang") || "en"; chartSel = localStorage.getItem("kundali.chart") || "D1"; } catch (e) {}
 
-const cityOpts = CITIES.map((c, i) => `<option value="${i}">${esc(c[0])}</option>`).join("");
-$("in-city").innerHTML = cityOpts; $("m-city").innerHTML = cityOpts;
+const cityName = c => hiOn() ? c[3] : c[0];
+function fillCities() {
+  ["in-city", "m-city"].forEach(id => { const el = $(id), v = el.value; el.innerHTML = CITIES.map((c, i) => `<option value="${i}">${esc(cityName(c))}</option>`).join(""); if (v !== "") el.value = v; });
+}
+fillCities();
 
 const istParts = d => { const x = new Date(d.getTime() + IST); return {y:x.getUTCFullYear(),m:x.getUTCMonth(),d:x.getUTCDate(),h:x.getUTCHours(),mi:x.getUTCMinutes()}; };
 const fmtDate = d => { const p = istParts(d); return `${p.d} ${MON[p.m]} ${p.y}`; };
 const fmtMon = d => { const p = istParts(d); return `${MON[p.m]} ${p.y}`; };
-const fmtTime = d => { const p = istParts(d); return `${(p.h % 12) || 12}:${String(p.mi).padStart(2,"0")} ${p.h < 12 ? "AM" : "PM"}`; };
+const fmtTime = d => {
+  const p = istParts(d), hm = `${(p.h % 12) || 12}:${String(p.mi).padStart(2,"0")}`;
+  return hiOn() ? `${p.h < 4 ? "रात" : p.h < 12 ? "सुबह" : p.h < 16 ? "दोपहर" : p.h < 20 ? "शाम" : "रात"} ${hm} बजे` : `${hm} ${p.h < 12 ? "AM" : "PM"}`;
+};
 const deg = l => { const x = l % 30, d = Math.floor(x), m = Math.floor((x - d) * 60); return `${d}°${String(m).padStart(2,"0")}′`; };
-const pname = k => `${PN[k][0]}<span class="hi">${PN[k][1]}</span>`;
-const pn = k => `${PN[k][0]} (${PN[k][1]})`;
+const pname = k => hiOn() ? PN[k][1] : `${PN[k][0]}<span class="hi">${PN[k][1]}</span>`;
+const pn = k => hiOn() ? PN[k][1] : `${PN[k][0]} (${PN[k][1]})`;
 
 function birthOf(inp, off) {
   const [y, m, d] = inp.date.split("-").map(Number), [h, mi] = inp.time.split(":").map(Number);
@@ -48,14 +66,14 @@ function compute(inp, off) {
   const rows = PL.map(k => {
     const l = pos[k].lon, s = Math.floor(l / 30), nk = Math.floor(l / (360 / 27)), tags = [];
     if (k in EXALT) {
-      if (s === EXALT[k]) tags.push("exalted · उच्च");
-      if (s === (EXALT[k] + 6) % 12) tags.push("debilitated · नीच");
-      if (OWN[k].includes(s)) tags.push("own sign · स्वराशि");
+      if (s === EXALT[k]) tags.push("exalted");
+      if (s === (EXALT[k] + 6) % 12) tags.push("debilitated");
+      if (OWN[k].includes(s)) tags.push("own");
     }
-    if (["Mars","Mercury","Jupiter","Venus","Saturn"].includes(k) && pos[k].speed < 0) tags.push("retrograde · वक्री");
+    if (["Mars","Mercury","Jupiter","Venus","Saturn"].includes(k) && pos[k].speed < 0) tags.push("retro");
     let comb = false;
-    if (k in COMB) { const sep = Math.abs(((l - pos.Sun.lon + 540) % 360) - 180); if (sep < COMB[k]) { tags.push("combust · अस्त"); comb = true; } }
-    return {k, l, s, house: (s - lag + 12) % 12 + 1, nk, pada: Math.floor((l % (360 / 27)) / (360 / 108)) + 1, retro: tags.some(t => t.startsWith("retro")), comb, tags};
+    if (k in COMB) { const sep = Math.abs(((l - pos.Sun.lon + 540) % 360) - 180); if (sep < COMB[k]) { tags.push("combust"); comb = true; } }
+    return {k, l, s, house: (s - lag + 12) % 12 + 1, nk, pada: Math.floor((l % (360 / 27)) / (360 / 108)) + 1, retro: tags.includes("retro"), comb, tags};
   });
   const r = Object.fromEntries(rows.map(x => [x.k, x]));
   const das = J.dashas(birth, pos.Moon.lon), now = new Date();
@@ -72,83 +90,86 @@ const strongSign = (k, s) => k in EXALT && (s === EXALT[k] || OWN[k].includes(s)
 
 function yogas(R) {
   const r = R.r, sg = k => r[k].s, found = [], add = (id, detail) => found.push({id, detail});
-  const KEN = [1, 4, 7, 10], TRI = [1, 5, 9], moon = sg("Moon"), sun = sg("Sun");
-  if (KEN.includes(hFrom(sg("Jupiter"), moon))) add("gaja", `Guru is ${ORD(hFrom(sg("Jupiter"), moon))} from the Moon.`);
-  if (sg("Sun") === sg("Mercury")) add("budh", `Both in ${SIGN[sun]}, ${ORD(r.Sun.house)} house` + (r.Mercury.comb ? ". Budh is combust, so tradition rates it weaker." : "."));
+  const KEN = [1, 4, 7, 10], moon = sg("Moon"), sun = sg("Sun"), J_ = s => s.map(pn).join(", ");
+  const gm = hFrom(sg("Jupiter"), moon);
+  if (KEN.includes(gm)) add("gaja", L(`Guru is ${ORD(gm)} from the Moon.`, `गुरु चंद्र से ${OH(gm)} भाव में है।`));
+  if (sg("Sun") === sg("Mercury")) add("budh", L(`Both in ${SIGN[sun]}, ${ORD(r.Sun.house)} house` + (r.Mercury.comb ? ". Budh is combust, so tradition rates it weaker." : "."), `दोनों ${SIGN[sun]} राशि में, ${OH(r.Sun.house)} भाव में` + (r.Mercury.comb ? "। बुध अस्त है, इसलिए परंपरा इसे कमज़ोर मानती है।" : "।")));
   [["Mars","ruchaka"],["Mercury","bhadra"],["Jupiter","hamsa"],["Venus","malavya"],["Saturn","shasha"]].forEach(([k, id]) => {
-    if (strongSign(k, sg(k)) && KEN.includes(r[k].house)) add(id, `${pn(k)} in ${SIGN[sg(k)]}, ${ORD(r[k].house)} house.`);
+    if (strongSign(k, sg(k)) && KEN.includes(r[k].house)) add(id, L(`${pn(k)} in ${SIGN[sg(k)]}, ${ORD(r[k].house)} house.`, `${pn(k)} ${SIGN[sg(k)]} राशि में, ${OH(r[k].house)} भाव में।`));
   });
-  if (sg("Moon") === sg("Mars")) add("chandramangal", `Both in ${SIGN[moon]}.`);
+  if (sg("Moon") === sg("Mars")) add("chandramangal", L(`Both in ${SIGN[moon]}.`, `दोनों ${SIGN[moon]} राशि में।`));
   const ben = ["Mercury","Jupiter","Venus"].filter(k => [6, 7, 8].includes(hFrom(sg(k), moon)));
-  if (ben.length >= 2) add("adhi", `${ben.map(pn).join(", ")} in the 6th–8th from the Moon` + (ben.length === 3 ? " (full)." : " (partial)."));
+  if (ben.length >= 2) add("adhi", L(`${J_(ben)} in the 6th–8th from the Moon` + (ben.length === 3 ? " (full)." : " (partial)."), `${J_(ben)} चंद्र से छठे से आठवें भाव में` + (ben.length === 3 ? " (पूर्ण)।" : " (आंशिक)।")));
   const five = ["Mars","Mercury","Jupiter","Venus","Saturn"];
   const m2 = five.filter(k => hFrom(sg(k), moon) === 2), m12 = five.filter(k => hFrom(sg(k), moon) === 12);
-  if (m2.length && m12.length) add("durudhara", `${m2.map(pn).join(", ")} in the 2nd and ${m12.map(pn).join(", ")} in the 12th from the Moon.`);
-  else if (m2.length) add("sunapha", `${m2.map(pn).join(", ")} in the 2nd from the Moon.`);
-  else if (m12.length) add("anapha", `${m12.map(pn).join(", ")} in the 12th from the Moon.`);
+  if (m2.length && m12.length) add("durudhara", L(`${J_(m2)} in the 2nd and ${J_(m12)} in the 12th from the Moon.`, `${J_(m2)} चंद्र से दूसरे भाव में और ${J_(m12)} बारहवें में।`));
+  else if (m2.length) add("sunapha", L(`${J_(m2)} in the 2nd from the Moon.`, `${J_(m2)} चंद्र से दूसरे भाव में।`));
+  else if (m12.length) add("anapha", L(`${J_(m12)} in the 12th from the Moon.`, `${J_(m12)} चंद्र से बारहवें भाव में।`));
   else {
     const kenM = five.concat(["Sun"]).some(k => KEN.includes(hFrom(sg(k), moon)));
-    if (!kenM && !KEN.includes(r.Moon.house)) add("kemadruma", "Nothing in the 2nd or 12th from the Moon, and no cancellation found.");
+    if (!kenM && !KEN.includes(r.Moon.house)) add("kemadruma", L("Nothing in the 2nd or 12th from the Moon, and no cancellation found.", "चंद्र से दूसरे या बारहवें में कोई ग्रह नहीं, और कोई भंग नहीं मिला।"));
   }
   const s2 = five.filter(k => hFrom(sg(k), sun) === 2), s12 = five.filter(k => hFrom(sg(k), sun) === 12);
-  if (s2.length && s12.length) add("ubhaya", `${s2.map(pn).join(", ")} in the 2nd and ${s12.map(pn).join(", ")} in the 12th from the Sun.`);
-  else if (s2.length) add("vesi", `${s2.map(pn).join(", ")} in the 2nd from the Sun.`);
-  else if (s12.length) add("vasi", `${s12.map(pn).join(", ")} in the 12th from the Sun.`);
+  if (s2.length && s12.length) add("ubhaya", L(`${J_(s2)} in the 2nd and ${J_(s12)} in the 12th from the Sun.`, `${J_(s2)} सूर्य से दूसरे भाव में और ${J_(s12)} बारहवें में।`));
+  else if (s2.length) add("vesi", L(`${J_(s2)} in the 2nd from the Sun.`, `${J_(s2)} सूर्य से दूसरे भाव में।`));
+  else if (s12.length) add("vasi", L(`${J_(s12)} in the 12th from the Sun.`, `${J_(s12)} सूर्य से बारहवें भाव में।`));
   const am = ["Mercury","Jupiter","Venus"].filter(k => r[k].house === 10 || hFrom(sg(k), moon) === 10);
-  if (am.length) add("amala", `${am.map(pn).join(", ")} in the 10th.`);
+  if (am.length) add("amala", L(`${J_(am)} in the 10th.`, `${J_(am)} दसवें भाव में।`));
   const lords = h => lordOf(R, h), joined = (a, b) => a !== b && (sg(a) === sg(b) || (OWN[a].includes(sg(b)) && OWN[b].includes(sg(a))));
+  const pair = x => { const [a, b] = x.split("+"); return L(`${pn(a)} with ${pn(b)}`, `${pn(a)} और ${pn(b)} का मेल`); };
   const rj = new Set();
   [4, 7, 10, 1].forEach(k => [5, 9, 1].forEach(t => { const a = lords(k), b = lords(t); if (k !== t && joined(a, b)) rj.add([a, b].sort().join("+")); }));
   for (let pl of ["Mars","Venus","Saturn","Mercury","Jupiter","Moon","Sun"]) {
     const hs = OWN[pl].map(s => hFromLag(R, s));
-    if (pl !== lords(1) && hs.some(h => [4, 7, 10].includes(h)) && hs.some(h => [5, 9].includes(h))) add("raj", `${pn(pl)} rules both a kendra and a trikona (houses ${hs.join(" and ")}), so it is your yogakaraka.`);
+    if (pl !== lords(1) && hs.some(h => [4, 7, 10].includes(h)) && hs.some(h => [5, 9].includes(h))) add("raj", L(`${pn(pl)} rules both a kendra and a trikona (houses ${hs.join(" and ")}), so it is your yogakaraka.`, `${pn(pl)} एक केंद्र और एक त्रिकोण, दोनों का स्वामी है (भाव ${hs.join(" और ")}), इसलिए यह आपका योगकारक है।`));
   }
-  if (rj.size) add("raj", `${[...rj].map(x => x.split("+").map(pn).join(" with ")).join("; ")}.`);
+  if (rj.size) add("raj", [...rj].map(pair).join("; ") + L(".", "।"));
   const dh = new Set();
   [2, 11].forEach(w => [1, 5, 9].forEach(t => { const a = lords(w), b = lords(t); if (joined(a, b)) dh.add([a, b].sort().join("+")); }));
-  if (dh.size) add("dhana", `${[...dh].map(x => x.split("+").map(pn).join(" with ")).join("; ")}.`);
+  if (dh.size) add("dhana", [...dh].map(pair).join("; ") + L(".", "।"));
   const vp = [6, 8, 12].filter(h => [6, 8, 12].includes(r[lords(h)].house) && !(lords(h) === lords(1)));
-  if (vp.length) add("vipreet", vp.map(h => `${ORD(h)} lord ${pn(lords(h))} in the ${ORD(r[lords(h)].house)}`).join("; ") + ".");
+  if (vp.length) add("vipreet", vp.map(h => L(`${ORD(h)} lord ${pn(lords(h))} in the ${ORD(r[lords(h)].house)}`, `${OH(h)} भाव का स्वामी ${pn(lords(h))} ${OH(r[lords(h)].house)} भाव में`)).join("; ") + L(".", "।"));
   SEVEN.forEach(k => {
     const s = sg(k);
     if (s === (EXALT[k] + 6) % 12) {
       const disp = LORD[s], exl = LORD[EXALT[k]], ok = [disp, exl].filter(x => KEN.includes(r[x].house) || KEN.includes(hFrom(sg(x), moon)));
-      if (ok.length) add("neecha", `${pn(k)} is debilitated in ${SIGN[s]}, cancelled by ${ok.map(pn).join(" and ")} in a kendra.`);
+      if (ok.length) add("neecha", L(`${pn(k)} is debilitated in ${SIGN[s]}, cancelled by ${ok.map(pn).join(" and ")} in a kendra.`, `${pn(k)} ${SIGN[s]} में नीच का है, पर केंद्र में ${ok.map(pn).join(" और ")} होने से नीचभंग होता है।`));
     }
   });
   const px = [];
   for (let i = 0; i < SEVEN.length; i++) for (let j = i + 1; j < SEVEN.length; j++) { const a = SEVEN[i], b = SEVEN[j]; if (OWN[a].includes(sg(b)) && OWN[b].includes(sg(a))) px.push(`${pn(a)} ↔ ${pn(b)}`); }
-  if (px.length) add("pari", px.join("; ") + ".");
+  if (px.length) add("pari", px.join("; ") + L(".", "।"));
   const l9 = lords(9), l1 = lords(1);
-  if (strongSign(l9, sg(l9)) && [1, 4, 5, 7, 9, 10].includes(r[l9].house) && (strongSign(l1, sg(l1)) || [1, 4, 5, 7, 9, 10].includes(r[l1].house))) add("lakshmi", `9th lord ${pn(l9)} strong in the ${ORD(r[l9].house)}.`);
+  if (strongSign(l9, sg(l9)) && [1, 4, 5, 7, 9, 10].includes(r[l9].house) && (strongSign(l1, sg(l1)) || [1, 4, 5, 7, 9, 10].includes(r[l1].house))) add("lakshmi", L(`9th lord ${pn(l9)} strong in the ${ORD(r[l9].house)}.`, `नौवें भाव का स्वामी ${pn(l9)} ${OH(r[l9].house)} भाव में मज़बूत।`));
   const good = [1, 2, 4, 5, 7, 9, 10], js = sg("Jupiter");
-  if (["Jupiter","Venus","Mercury"].every(k => good.includes(r[k].house)) && (strongSign("Jupiter", js) || ["Sun","Moon","Mars"].includes(LORD[js]))) add("saraswati", "Guru, Shukra and Budh are all in good houses.");
+  if (["Jupiter","Venus","Mercury"].every(k => good.includes(r[k].house)) && (strongSign("Jupiter", js) || ["Sun","Moon","Mars"].includes(LORD[js]))) add("saraswati", L("Guru, Shukra and Budh are all in good houses.", "गुरु, शुक्र और बुध तीनों अच्छे भावों में हैं।"));
   const gr = ["Sun","Moon"].filter(k => sg(k) === sg("Rahu") || sg(k) === sg("Ketu"));
-  if (gr.length) add("grahan", `${gr.map(pn).join(" and ")} with Rahu or Ketu.`);
-  if (js === sg("Rahu") || js === sg("Ketu")) add("chandal", `Guru with ${js === sg("Rahu") ? "Rahu" : "Ketu"}.`);
-  if ([6, 8, 12].includes(hFrom(moon, js))) add("shakata", `The Moon is ${ORD(hFrom(moon, js))} from Guru` + (KEN.includes(r.Moon.house) ? ", but it is in a kendra from the Lagna, which cancels it." : "."));
+  if (gr.length) add("grahan", L(`${gr.map(pn).join(" and ")} with Rahu or Ketu.`, `${gr.map(pn).join(" और ")}, राहु या केतु के साथ।`));
+  if (js === sg("Rahu") || js === sg("Ketu")) add("chandal", L(`Guru with ${js === sg("Rahu") ? "Rahu" : "Ketu"}.`, `गुरु, ${js === sg("Rahu") ? "राहु" : "केतु"} के साथ।`));
+  const sk = hFrom(moon, js);
+  if ([6, 8, 12].includes(sk)) add("shakata", L(`The Moon is ${ORD(sk)} from Guru` + (KEN.includes(r.Moon.house) ? ", but it is in a kendra from the Lagna, which cancels it." : "."), `चंद्र गुरु से ${OH(sk)} भाव में है` + (KEN.includes(r.Moon.house) ? ", पर यह लग्न से केंद्र में है, जिससे यह योग भंग हो जाता है।" : "।")));
   return found;
 }
 
 function milan(boyMoon, girlMoon) {
-  const L = 360 / 27, bn = Math.floor(boyMoon / L), gn = Math.floor(girlMoon / L), bs = Math.floor(boyMoon / 30), gs = Math.floor(girlMoon / 30);
+  const Ln = 360 / 27, bn = Math.floor(boyMoon / Ln), gn = Math.floor(girlMoon / Ln), bs = Math.floor(boyMoon / 30), gs = Math.floor(girlMoon / 30);
   const vash = l => { const s = Math.floor(l / 30), d = l % 30; return [0,0,1,2,3,1,1,4,d < 15 ? 1 : 0,d < 15 ? 0 : 2,1,2][s]; };
   const fr = (a, b) => a === b ? 2 : D.FRIEND[a].f.includes(b) ? 2 : D.FRIEND[a].e.includes(b) ? 0 : 1;
   const tara = (from, to) => { const t = ((to - from + 27) % 27 + 1) % 9; return [3, 5, 7].includes(t) ? 0 : 1.5; };
-  const yb = D.YONI_ORDER.indexOf(D.YONI[bn]), yg = D.YONI_ORDER.indexOf(D.YONI[gn]);
+  const yb = KD.YONI_ORDER.indexOf(KD.YONI[bn]), yg = KD.YONI_ORDER.indexOf(KD.YONI[gn]);
   const la = LORD[bs], lb = LORD[gs], f1 = fr(la, lb), f2 = fr(lb, la);
   const gm = la === lb ? 5 : ({"2,2":5,"2,1":4,"1,2":4,"1,1":3,"2,0":1,"0,2":1,"1,0":0.5,"0,1":0.5,"0,0":0})[f1 + "," + f2];
   const d1 = (gs - bs + 12) % 12 + 1, bh = [2, 12, 5, 9, 6, 8].includes(d1) ? 0 : 7;
   const nadi = n => [0, 1, 2, 2, 1, 0][n % 6];
   const k = [
-    ["Varna","वर्ण",1,D.VARNA[bs] >= D.VARNA[gs] ? 1 : 0,`${D.VARNA_N[D.VARNA[bs]]} / ${D.VARNA_N[D.VARNA[gs]]}`,"Spiritual and working temperament."],
-    ["Vashya","वश्य",2,D.VASHYA_M[vash(boyMoon)][vash(girlMoon)],`${D.VASHYA_N[vash(boyMoon)]} / ${D.VASHYA_N[vash(girlMoon)]}`,"Mutual attraction and influence."],
-    ["Tara","तारा",3,tara(gn, bn) + tara(bn, gn),`${NAK[bn]} / ${NAK[gn]}`,"Luck and wellbeing through each other's birth stars."],
-    ["Yoni","योनि",4,D.YONI_M[yb][yg],`${D.YONI[bn]} / ${D.YONI[gn]}`,"Physical and intimate compatibility."],
-    ["Graha Maitri","ग्रह मैत्री",5,gm,`${PN[la][0]} / ${PN[lb][0]}`,"Friendship of the Moon-sign lords: mental match."],
-    ["Gana","गण",6,D.GANA_M[D.GANA[bn]][D.GANA[gn]],`${D.GANA_N[D.GANA[bn]]} / ${D.GANA_N[D.GANA[gn]]}`,"Nature and temperament."],
-    ["Bhakoot","भकूट",7,bh,`${SIGN[bs]} / ${SIGN[gs]}`,"Moon-sign distance: family welfare, money and love."],
-    ["Nadi","नाड़ी",8,nadi(bn) === nadi(gn) ? 0 : 8,`${D.NADI_N[nadi(bn)]} / ${D.NADI_N[nadi(gn)]}`,"Health and children. The same Nadi is Nadi dosha, the most serious mismatch."]
+    ["Varna","वर्ण",1,D.VARNA[bs] >= D.VARNA[gs] ? 1 : 0,`${D.VARNA_N[D.VARNA[bs]]} / ${D.VARNA_N[D.VARNA[gs]]}`,L("Spiritual and working temperament.","आध्यात्मिक और काम करने का स्वभाव।")],
+    ["Vashya","वश्य",2,D.VASHYA_M[vash(boyMoon)][vash(girlMoon)],`${D.VASHYA_N[vash(boyMoon)]} / ${D.VASHYA_N[vash(girlMoon)]}`,L("Mutual attraction and influence.","आपसी आकर्षण और प्रभाव।")],
+    ["Tara","तारा",3,tara(gn, bn) + tara(bn, gn),`${NAK[bn]} / ${NAK[gn]}`,L("Luck and wellbeing through each other's birth stars.","एक-दूसरे के जन्म नक्षत्र से भाग्य और कुशलता।")],
+    ["Yoni","योनि",4,D.YONI_M[yb][yg],`${D.YONI[bn]} / ${D.YONI[gn]}`,L("Physical and intimate compatibility.","शारीरिक और अंतरंग मेल।")],
+    ["Graha Maitri","ग्रह मैत्री",5,gm,`${nm(la)} / ${nm(lb)}`,L("Friendship of the Moon-sign lords: mental match.","चंद्र राशि के स्वामियों की मित्रता: मन का मेल।")],
+    ["Gana","गण",6,D.GANA_M[D.GANA[bn]][D.GANA[gn]],`${D.GANA_N[D.GANA[bn]]} / ${D.GANA_N[D.GANA[gn]]}`,L("Nature and temperament.","स्वभाव और प्रकृति।")],
+    ["Bhakoot","भकूट",7,bh,`${SIGN[bs]} / ${SIGN[gs]}`,L("Moon-sign distance: family welfare, money and love.","चंद्र राशियों की दूरी: परिवार का कल्याण, पैसा और प्रेम।")],
+    ["Nadi","नाड़ी",8,nadi(bn) === nadi(gn) ? 0 : 8,`${D.NADI_N[nadi(bn)]} / ${D.NADI_N[nadi(gn)]}`,L("Health and children. The same Nadi is Nadi dosha, the most serious mismatch.","सेहत और संतान। एक ही नाड़ी होना नाड़ी दोष है, जो सबसे गंभीर बेमेल माना जाता है।")]
   ];
   return {k, total: k.reduce((a, x) => a + x[3], 0)};
 }
@@ -164,8 +185,8 @@ function layout(lagSign, signOf, labelOf) {
   const texts = [];
   for (let h = 1; h <= 12; h++) {
     texts.push({x: NUMP[h][0], y: NUMP[h][1], t: String((lagSign + h - 1) % 12 + 1), num: true});
-    const [cx, cy, o] = ANCH[h], L = items[h], n = L.length, g = .062;
-    L.forEach((t, i) => {
+    const [cx, cy, o] = ANCH[h], Lb = items[h], n = Lb.length, g = .062;
+    Lb.forEach((t, i) => {
       let x = cx, y = cy;
       if (o === "k") { const cols = n > 4 ? 2 : 1, per = Math.ceil(n / cols), col = Math.floor(i / per), row = i % per; x = cx + (cols === 2 ? (col ? .07 : -.07) : 0); y = cy + (row - (per - 1) / 2) * g; if (h === 1) y += .01; }
       else if (o === "t" || o === "b") { const row = Math.floor(i / 3), inRow = Math.min(3, n - row * 3), j = i % 3; x = cx + (j - (inRow - 1) / 2) * .085; y = (o === "t" ? .06 : .94) + (o === "t" ? 1 : -1) * row * .06; }
@@ -177,22 +198,21 @@ function layout(lagSign, signOf, labelOf) {
 }
 function chartSVG(texts) {
   const S = 400, P = 6, W = S - 2 * P, X = v => (P + v * W).toFixed(1);
-  let s = `<svg viewBox="0 0 ${S} ${S}" role="img" aria-label="North Indian chart">`;
+  let s = `<svg viewBox="0 0 ${S} ${S}" role="img" aria-label="${L("North Indian chart", "उत्तर भारतीय कुंडली")}">`;
   s += `<polygon points="${X(.5)},${X(0)} ${X(.75)},${X(.25)} ${X(.5)},${X(.5)} ${X(.25)},${X(.25)}" fill="var(--blush)"/>`;
   s += `<rect x="${P}" y="${P}" width="${W}" height="${W}" fill="none" stroke="var(--red)" stroke-width="2"/>`;
   s += LINES.map(l => `<line x1="${X(l[0])}" y1="${X(l[1])}" x2="${X(l[2])}" y2="${X(l[3])}" stroke="var(--red)" stroke-width="1.2"/>`).join("");
   s += texts.map(t => t.num ? `<text x="${X(t.x)}" y="${X(t.y)}" text-anchor="middle" dominant-baseline="central" font-size="14" fill="var(--soft)">${esc(t.t)}</text>` : `<text x="${X(t.x)}" y="${X(t.y)}" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="600" fill="var(--ink)">${esc(t.t)}</text>`).join("");
   return s + "</svg>";
 }
-const labelFn = R => k => PN[k][lang === "hi" ? 3 : 2] + (R.r[k].retro ? "*" : "");
+const labelFn = R => k => PN[k][hiOn() ? 3 : 2] + (R.r[k].retro ? "*" : "");
 function chartTexts(R, id) {
   const lf = labelFn(R);
   if (id === "D1") return layout(R.lag, k => R.r[k].s, lf);
   if (id === "MOON") return layout(R.moonS, k => R.r[k].s, lf);
-  const n = D.CHARTS.find(c => c.id === id).n;
+  const n = KD.CHARTS.find(c => c.id === id).n;
   return layout(J.varga(R.pos.Lagna.lon, n), k => J.varga(R.pos[k].lon, n), lf);
 }
-
 
 const BENEF = ["Jupiter","Venus","Mercury","Moon"], MALEF = ["Sun","Mars","Saturn","Rahu","Ketu"];
 function dignity(k, s) {
@@ -200,10 +220,12 @@ function dignity(k, s) {
   if (s === EXALT[k]) return "exalted";
   if (s === (EXALT[k] + 6) % 12) return "debilitated";
   if (OWN[k].includes(s)) return "own sign";
-  const L = LORD[s];
-  return L === k ? "own sign" : D.FRIEND[k].f.includes(L) ? "friend's sign" : D.FRIEND[k].e.includes(L) ? "enemy's sign" : "neutral sign";
+  const Lr = LORD[s];
+  return Lr === k ? "own sign" : D.FRIEND[k].f.includes(Lr) ? "friend's sign" : D.FRIEND[k].e.includes(Lr) ? "enemy's sign" : "neutral sign";
 }
-const dPhrase = d => d === "exalted" || d === "debilitated" ? d : d === "own sign" ? "in its own sign" : d ? `in ${d === "enemy's sign" ? "an" : "a"} ${d}` : "";
+const dPhrase = d => hiOn()
+  ? ({exalted: "उच्च का", debilitated: "नीच का", "own sign": "अपनी राशि में", "friend's sign": "मित्र की राशि में", "enemy's sign": "शत्रु की राशि में", "neutral sign": "सम राशि में"}[d] || "")
+  : d === "exalted" || d === "debilitated" ? d : d === "own sign" ? "in its own sign" : d ? `in ${d === "enemy's sign" ? "an" : "a"} ${d}` : "";
 function analyze(R, id) {
   const cc = D.CHARTS.find(c => c.id === id), n = cc.n, out = [];
   let good = 0, bad = 0;
@@ -213,62 +235,69 @@ function analyze(R, id) {
   const inH = h => PL.filter(k => k !== "Lagna" && hOf(k) === h);
   const good6 = h => [1, 4, 5, 7, 9, 10].includes(h), dusth = h => [6, 8, 12].includes(h);
   const tally = (pos, neg) => { if (pos) good++; if (neg) bad++; };
-  const sum = [];
-  const describe = k => { const s = sOf(k), d = dignity(k, s); return `${pn(k)} is in ${SIGN[s]}, the ${ORD(hOf(k))} house` + (d ? `, ${dPhrase(d)}` : "") + "."; };
+  const J_ = a => a.map(pn).join(", ");
+  let horaSum = "";
+  const describe = k => { const s = sOf(k), d = dignity(k, s); return L(`${pn(k)} is in ${SIGN[s]}, the ${ORD(hOf(k))} house` + (d ? `, ${dPhrase(d)}` : "") + ".", `${pn(k)} ${SIGN[s]} राशि में, ${OH(hOf(k))} भाव में है` + (d ? `, ${dPhrase(d)}` : "") + "।"); };
   if (id === "MOON") {
-    out.push(`Your Moon is in ${SIGN[R.moonS]}, ${dPhrase(dignity("Moon", R.moonS))}. Every house below is counted from it, which describes how you feel about each area of life.`);
-    for (let h = 1; h <= 12; h++) { const p = inH(h).filter(k => k !== "Moon"); if (p.length) out.push(`${ORD(h)} from the Moon (${D.HOUSE[h]}): ${p.map(pn).join(", ")}.`); }
+    out.push(L(`Your Moon is in ${SIGN[R.moonS]}, ${dPhrase(dignity("Moon", R.moonS))}. Every house below is counted from it, which describes how you feel about each area of life.`, `आपका चंद्र ${SIGN[R.moonS]} राशि में है, ${dPhrase(dignity("Moon", R.moonS))}। नीचे हर भाव इसी से गिना गया है, जो बताता है कि जीवन के हर क्षेत्र के बारे में आप कैसा महसूस करते हैं।`));
+    for (let h = 1; h <= 12; h++) { const p = inH(h).filter(k => k !== "Moon"); if (p.length) out.push(L(`${ORD(h)} from the Moon (${D.HOUSE[h]}): ${J_(p)}.`, `चंद्र से ${OV(h)} भाव (${D.HOUSE[h]}): ${J_(p)}।`)); }
     const ben = BENEF.filter(k => k !== "Moon" && [1, 4, 7, 10, 5, 9].includes(hOf(k))).length, mal = ["Mars","Saturn","Rahu","Ketu"].filter(k => [6, 3, 11].includes(hOf(k))).length;
     good = ben + mal; bad = BENEF.filter(k => k !== "Moon" && [6, 8, 12].includes(hOf(k))).length + ["Mars","Saturn","Rahu","Ketu"].filter(k => [1, 4, 7, 8].includes(hOf(k))).length;
-    sum.push(`Moon ${dignity("Moon", R.moonS)} in ${SIGN[R.moonS]}`, `${ben} benefic${ben === 1 ? "" : "s"} in good houses from it`);
-    out.push(`Benefics in kendras or trikonas from the Moon and malefics in the 3rd, 6th or 11th are read as a steady, contented mind. Malefics close to the Moon (1st, 4th, 7th, 8th) are read as worry or restlessness.`);
+    out.push(L(`Benefics in kendras or trikonas from the Moon and malefics in the 3rd, 6th or 11th are read as a steady, contented mind. Malefics close to the Moon (1st, 4th, 7th, 8th) are read as worry or restlessness.`, `चंद्र से केंद्र या त्रिकोण में शुभ ग्रह, और तीसरे, छठे या ग्यारहवें में पाप ग्रह, स्थिर और संतोषी मन माने जाते हैं। चंद्र के पास (पहले, चौथे, सातवें, आठवें भाव में) पाप ग्रह चिंता या बेचैनी माने जाते हैं।`));
   } else if (n === 2) {
     const sunH = SEVEN.filter(k => sOf(k) === 4), moonH = SEVEN.filter(k => sOf(k) === 3);
-    out.push(`In the Hora chart every planet falls in either the Sun's hora (Simha) or the Moon's hora (Karka).`);
-    out.push(`Sun's hora: ${sunH.map(pn).join(", ") || "none"}. These are said to bring money through your own effort, authority and enterprise.`);
-    out.push(`Moon's hora: ${moonH.map(pn).join(", ") || "none"}. These are said to bring money through others, family, saving and steady accumulation.`);
-    out.push(`Tradition prefers Guru, Surya and Mangal in the Sun's hora and Chandra, Shukra and Shani in the Moon's hora.`);
-    sum.push(sunH.length >= 4 ? `${sunH.length} of 7 planets in the Sun's hora: money through your own effort` : `${moonH.length} of 7 planets in the Moon's hora: money through saving and steady growth`);
+    out.push(L(`In the Hora chart every planet falls in either the Sun's hora (Simha) or the Moon's hora (Karka).`, `होरा कुंडली में हर ग्रह या तो सूर्य की होरा (सिंह) में आता है या चंद्र की होरा (कर्क) में।`));
+    out.push(L(`Sun's hora: ${J_(sunH) || "none"}. These are said to bring money through your own effort, authority and enterprise.`, `सूर्य की होरा: ${J_(sunH) || "कोई नहीं"}। माना जाता है कि ये आपकी अपनी मेहनत, अधिकार और उद्यम से पैसा लाते हैं।`));
+    out.push(L(`Moon's hora: ${J_(moonH) || "none"}. These are said to bring money through others, family, saving and steady accumulation.`, `चंद्र की होरा: ${J_(moonH) || "कोई नहीं"}। माना जाता है कि ये दूसरों, परिवार, बचत और धीरे-धीरे जोड़ने से पैसा लाते हैं।`));
+    out.push(L(`Tradition prefers Guru, Surya and Mangal in the Sun's hora and Chandra, Shukra and Shani in the Moon's hora.`, `परंपरा गुरु, सूर्य और मंगल को सूर्य की होरा में, और चंद्र, शुक्र और शनि को चंद्र की होरा में अच्छा मानती है।`));
+    horaSum = sunH.length >= 4 ? L(`${sunH.length} of 7 planets are in the Sun's hora: money through your own effort`, `7 में से ${sunH.length} ग्रह सूर्य की होरा में हैं: अपनी मेहनत से पैसा`) : L(`${moonH.length} of 7 planets are in the Moon's hora: money through saving and steady growth`, `7 में से ${moonH.length} ग्रह चंद्र की होरा में हैं: बचत और धीमी बढ़त से पैसा`);
     good = ["Jupiter","Sun","Mars"].filter(k => sOf(k) === 4).length + ["Moon","Venus","Saturn"].filter(k => sOf(k) === 3).length; bad = 6 - good;
   } else {
     const rd = D.READ[id], ll = LORD[lagS], llh = hOf(ll), lld = dignity(ll, sOf(ll));
-    out.push(`This chart is read for ${rd.focus}. Its Lagna is ${SIGN[lagS]}, so its Lagna lord is ${pn(ll)}. ` + describe(ll) + (good6(llh) ? " A Lagna lord in a kendra or trikona is a supportive start." : dusth(llh) ? " A Lagna lord in the 6th, 8th or 12th weakens this area." : ""));
+    out.push(L(`This chart is read for ${rd.focus}. Its Lagna is ${SIGN[lagS]}, so its Lagna lord is ${pn(ll)}. `, `यह कुंडली ${rd.focus} के लिए पढ़ी जाती है। इसका लग्न ${SIGN[lagS]} है, इसलिए लग्न का स्वामी ${pn(ll)} है। `) + describe(ll) + (good6(llh) ? L(" A Lagna lord in a kendra or trikona is a supportive start.", " केंद्र या त्रिकोण में लग्न का स्वामी अच्छी शुरुआत है।") : dusth(llh) ? L(" A Lagna lord in the 6th, 8th or 12th weakens this area.", " छठे, आठवें या बारहवें भाव में लग्न का स्वामी इस क्षेत्र को कमज़ोर करता है।") : ""));
     tally(good6(llh) || ["exalted", "own sign"].includes(lld), dusth(llh) || lld === "debilitated");
-    sum.push(`Lagna lord ${PN[ll][0]}${["exalted", "own sign", "debilitated"].includes(lld) ? " " + (lld === "own sign" ? "in own sign" : lld) : ""} in the ${ORD(llh)}`);
     rd.h.forEach(h => {
       if (h === 1) return;
-      const s = (lagS + h - 1) % 12, L = LORD[s], occ = inH(h), Lh = hOf(L), Ld = dignity(L, sOf(L));
+      const s = (lagS + h - 1) % 12, Lr = LORD[s], occ = inH(h), Lh = hOf(Lr), Ld = dignity(Lr, sOf(Lr));
       const ben = occ.filter(k => BENEF.includes(k)), mal = occ.filter(k => MALEF.includes(k));
-      out.push(`The key ${ORD(h)} house (${D.HOUSE[h]}) is ${SIGN[s]}` + (occ.length ? `, holding ${occ.map(pn).join(", ")}` : ", with no planets") + `. Its lord ${pn(L)} sits in the ${ORD(Lh)} house` + (Ld ? `, ${dPhrase(Ld)}` : "") + ".");
+      out.push(L(`The key ${ORD(h)} house (${D.HOUSE[h]}) is ${SIGN[s]}` + (occ.length ? `, holding ${J_(occ)}` : ", with no planets") + `. Its lord ${pn(Lr)} sits in the ${ORD(Lh)} house` + (Ld ? `, ${dPhrase(Ld)}` : "") + ".",
+        `मुख्य ${OV(h)} भाव (${D.HOUSE[h]}) ${SIGN[s]} राशि का है` + (occ.length ? `, जिसमें ${J_(occ)} हैं` : ", जिसमें कोई ग्रह नहीं") + `। इसका स्वामी ${pn(Lr)} ${OH(Lh)} भाव में है` + (Ld ? `, ${dPhrase(Ld)}` : "") + "।"));
       tally(ben.length > mal.length || good6(Lh) || ["exalted", "own sign"].includes(Ld), (mal.length > ben.length && id !== "D30") || dusth(Lh) || Ld === "debilitated");
-      sum.push(`${ORD(h)} lord ${PN[L][0]} in the ${ORD(Lh)}` + (occ.length ? `, ${occ.map(k => PN[k][0]).join(" and ")} in the ${ORD(h)}` : ""));
     });
-    if (rd.k.length) { out.push(`Significators: ${rd.kn}.`); rd.k.forEach(k => { out.push(describe(k)); const d = dignity(k, sOf(k)); tally(["exalted", "own sign", "friend's sign"].includes(d) || good6(hOf(k)), d === "debilitated" || d === "enemy's sign" || dusth(hOf(k))); }); }
+    if (rd.k.length) { out.push(L(`Significators: ${rd.kn}.`, `कारक: ${rd.kn}।`)); rd.k.forEach(k => { out.push(describe(k)); const d = dignity(k, sOf(k)); tally(["exalted", "own sign", "friend's sign"].includes(d) || good6(hOf(k)), d === "debilitated" || d === "enemy's sign" || dusth(hOf(k))); }); }
   }
   if (id !== "MOON") {
     const strong = SEVEN.filter(k => ["exalted", "own sign"].includes(dignity(k, sOf(k)))), weak = SEVEN.filter(k => dignity(k, sOf(k)) === "debilitated");
     const varg = id === "D1" ? [] : SEVEN.filter(k => sOf(k) === R.r[k].s);
-    if (strong.length) sum.push(`strong: ${strong.map(k => PN[k][0]).join(", ")}`);
-    if (strong.length) out.push(`Strong here (exalted or own sign): ${strong.map(pn).join(", ")}.`);
-    if (weak.length) out.push(`Weak here (debilitated): ${weak.map(pn).join(", ")}.`);
-    if (varg.length) out.push(`Vargottama, in the same sign as in D1, which counts as extra strength: ${varg.map(pn).join(", ")}.`);
+    if (strong.length) out.push(L(`Strong here (exalted or own sign): ${J_(strong)}.`, `यहां मज़बूत (उच्च या स्वराशि): ${J_(strong)}।`));
+    if (weak.length) out.push(L(`Weak here (debilitated): ${J_(weak)}.`, `यहां कमज़ोर (नीच): ${J_(weak)}।`));
+    if (varg.length) out.push(L(`Vargottama, in the same sign as in D1, which counts as extra strength: ${J_(varg)}.`, `वर्गोत्तम, यानी D1 जैसी ही राशि में, जो अतिरिक्त ताकत मानी जाती है: ${J_(varg)}।`));
   }
   const verdict = good > bad ? "Mostly supportive" : bad > good ? "Needs care" : "Mixed";
-  const CONSEQ = ["", "through your own personality and effort", "with close links to family and money", "through your own initiative and communication", "close to home and comfort", "through intelligence and creativity", "through hard, competitive work", "through partners and other people", "with sudden turns and hidden depths", "with luck and the help of mentors", "with visible success and status", "with gains and the support of networks", "with links abroad or behind the scenes, and some loss"];
-  const open = {"Mostly supportive": "Well backed in your chart", "Mixed": "Some ease, some effort", "Needs care": "Asks for patience and effort"}[verdict];
+  const CONSEQ = hiOn()
+    ? ["", "आपके अपने व्यक्तित्व और मेहनत से", "परिवार और पैसे से गहरे जुड़ाव के साथ", "आपकी अपनी पहल और बातचीत से", "घर और सुख के करीब", "बुद्धि और रचनात्मकता से", "कड़ी, मुकाबले वाली मेहनत से", "साथियों और दूसरे लोगों के ज़रिए", "अचानक मोड़ों और छिपी गहराइयों के साथ", "भाग्य और गुरुओं की मदद से", "दिखने वाली सफलता और पद के साथ", "लाभ और जान-पहचान के सहारे", "विदेश या पर्दे के पीछे से जुड़ाव और कुछ नुकसान के साथ"]
+    : ["", "through your own personality and effort", "with close links to family and money", "through your own initiative and communication", "close to home and comfort", "through intelligence and creativity", "through hard, competitive work", "through partners and other people", "with sudden turns and hidden depths", "with luck and the help of mentors", "with visible success and status", "with gains and the support of networks", "with links abroad or behind the scenes, and some loss"];
+  const open = {"Mostly supportive": L("Well backed in your chart", "आपकी कुंडली में इसे अच्छा सहारा है"), "Mixed": L("Some ease, some effort", "कुछ आसानी, कुछ मेहनत"), "Needs care": L("Asks for patience and effort", "धैर्य और मेहनत मांगता है")}[verdict];
   let plain = open;
-  if (id === "MOON") plain = `${open}. Your Moon is ${dignity("Moon", R.moonS) === "exalted" ? "exalted, a sign of a steady, resilient mind" : dignity("Moon", R.moonS) === "debilitated" ? "debilitated, so the mind needs calm routines" : "in " + SIGN[R.moonS]}; ${good >= bad ? "most planets sit well from it, so contentment comes fairly easily." : "several planets press on it, so worry needs managing."}`;
-  else if (n === 2) plain = `${open}. ${sum[0].charAt(0).toUpperCase() + sum[0].slice(1)}.`;
+  if (id === "MOON") {
+    const md = dignity("Moon", R.moonS);
+    plain = L(`${open}. Your Moon is ${md === "exalted" ? "exalted, a sign of a steady, resilient mind" : md === "debilitated" ? "debilitated, so the mind needs calm routines" : "in " + SIGN[R.moonS]}; ${good >= bad ? "most planets sit well from it, so contentment comes fairly easily." : "several planets press on it, so worry needs managing."}`,
+      `${open}। आपका चंद्र ${md === "exalted" ? "उच्च का है, जो स्थिर और मज़बूत मन का संकेत है" : md === "debilitated" ? "नीच का है, इसलिए मन को शांत दिनचर्या चाहिए" : SIGN[R.moonS] + " राशि में है"}; ${good >= bad ? "ज़्यादातर ग्रह इससे अच्छी जगह पर हैं, इसलिए संतोष आसानी से मिलता है।" : "कई ग्रह इस पर दबाव डालते हैं, इसलिए चिंता को संभालना होगा।"}`);
+  } else if (n === 2) plain = L(`${open}. ${horaSum}.`, `${open}। ${horaSum}।`);
   else {
     const rd = D.READ[id], kh = id === "D1" ? 1 : (rd.h.find(h => h !== 1) || 1), ks = (lagS + kh - 1) % 12, KL = LORD[ks], KLh = hOf(KL);
-    const strongP = SEVEN.filter(k => ["exalted", "own sign"].includes(dignity(k, sOf(k))));
-    plain += `. The ruler of this area, ${PN[KL][0]}, sits in the house of ${D.HS[KLh]}, so it works out ${CONSEQ[KLh]}` + (strongP.length ? `; ${strongP.slice(0, 3).map(k => PN[k][0]).join(", ")} ${strongP.length > 1 ? "are" : "is"} strong here.` : ".");
+    const strongP = SEVEN.filter(k => ["exalted", "own sign"].includes(dignity(k, sOf(k)))).slice(0, 3);
+    plain = L(`${open}. The ruler of this area, ${nm(KL)}, sits in the house of ${D.HS[KLh]}, so it works out ${CONSEQ[KLh]}` + (strongP.length ? `; ${strongP.map(nm).join(", ")} ${strongP.length > 1 ? "are" : "is"} strong here.` : "."),
+      `${open}। इस क्षेत्र का स्वामी ${nm(KL)} ${D.HS[KLh]} के भाव में है, इसलिए यह ${CONSEQ[KLh]} फल देता है` + (strongP.length ? `; यहां ${strongP.map(nm).join(", ")} मज़बूत ${strongP.length > 1 ? "हैं" : "है"}।` : "।"));
   }
-  return {title: `${cc.en} · ${cc.hi}`, verdict, items: out, short: plain};
+  return {title: hiOn() ? cc.hi : `${cc.en} · ${cc.hi}`, verdict, items: out, short: plain};
 }
+const RINGS = `<svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="25" cy="38" r="14"/><circle cx="39" cy="38" r="14"/><path d="M32 8l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6-4.5-4 6-1Z" stroke="var(--red)"/></svg>`;
 function renderReading(R) {
   const A = analyze(R, chartSel);
-  $("reading").innerHTML = `<h3>Reading: ${esc(A.title)}</h3><span class="verdict">${A.verdict}</span><ul>${A.items.map(x => `<li>${esc(x)}</li>`).join("")}</ul><p class="small">Standard textbook rules; a pundit weighs many more factors.</p>`;
+  const cta = chartSel === "D9" ? `<div class="mcta">${RINGS}<b>${L("Kundali Milan", "कुंडली मिलान")}</b><button class="btn primary" type="button" data-milan>${L("Match this chart with a partner", "किसी साथी की कुंडली से मिलाएं")}</button></div>` : "";
+  $("reading").innerHTML = cta + `<h3>${L("Reading", "फलादेश")}: ${esc(A.title)}</h3><span class="verdict">${vlab(A.verdict)}</span><ul>${A.items.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+<div class="inshort"><b>${L("In short", "संक्षेप में")}</b><p>${esc(A.short)}</p></div><p class="small">${L("Standard textbook rules; a pundit weighs many more factors.", "शास्त्रों के सामान्य नियम; पंडित इससे कहीं ज़्यादा बातें देखते हैं।")}</p>`;
 }
 function openChart(id, scroll) {
   chartSel = id; try { localStorage.setItem("kundali.chart", id); } catch (e) {}
@@ -277,117 +306,140 @@ function openChart(id, scroll) {
 }
 
 function render() {
-  const R = res, i = R.inp, r = R.r;
-  $("r-title").textContent = i.name || "Your kundali";
-  $("sample-note").textContent = i.name === "Sample" ? "A sample chart. Enter your own details above to make yours." : "Janam kundali · जन्म कुंडली";
-  $("r-sub").textContent = `${fmtDate(R.birth)}, ${fmtTime(R.birth)} IST · ${R.c[0]}` + (R.off ? ` (time adjusted ${R.off > 0 ? "+" : ""}${R.off} min)` : "");
+  const R = res, i = R.inp, r = R.r, now = new Date();
+  const isSample = i.name === "Sample";
+  $("r-title").textContent = isSample ? L("Sample", "नमूना") : (i.name || L("Your kundali", "आपकी कुंडली"));
+  $("sample-note").textContent = isSample ? L("A sample chart. Enter your own details above to make yours.", "यह एक नमूना कुंडली है। अपनी कुंडली बनाने के लिए ऊपर अपना विवरण भरें।") : L("Janam kundali · जन्म कुंडली", "जन्म कुंडली");
+  $("r-sub").textContent = L(`${fmtDate(R.birth)}, ${fmtTime(R.birth)} IST · ${cityName(R.c)}` + (R.off ? ` (time adjusted ${R.off > 0 ? "+" : ""}${R.off} min)` : ""), `${fmtDate(R.birth)}, ${fmtTime(R.birth)} · ${cityName(R.c)}` + (R.off ? ` (समय ${R.off > 0 ? "+" : ""}${R.off} मिनट बदला गया)` : ""));
   const ak = D.AKSHAR[r.Moon.nk], pi = (r.Moon.pada - 1) * 2;
-  const facts = [
-    ["Lagna · लग्न", `${SIGN[R.lag]} ${SIGN_HI[R.lag]}`, deg(r.Lagna.l)],
-    ["Rashi · राशि", `${SIGN[R.moonS]} ${SIGN_HI[R.moonS]}`, SIGN_EN[R.moonS] + " Moon"],
-    ["Nakshatra · नक्षत्र", NAK[r.Moon.nk], `${NAK_HI[r.Moon.nk]}, pada ${r.Moon.pada}`],
-    ["Name letter · नामाक्षर", `${ak[pi]} · ${ak[pi + 1]}`, `All ${NAK[r.Moon.nk]} letters: ${[0,2,4,6].map(j => ak[j]).join(", ")}`],
+  const facts = hiOn() ? [
+    ["लग्न", SIGN_HI[R.lag], deg(r.Lagna.l)],
+    ["राशि", SIGN_HI[R.moonS], "चंद्र राशि"],
+    ["नक्षत्र", NAK_HI[r.Moon.nk], `चरण ${r.Moon.pada}`],
+    ["नामाक्षर", ak[pi + 1], `${NAK_HI[r.Moon.nk]} के सभी अक्षर: ${[1,3,5,7].map(j => ak[j]).join(", ")}`],
+    ["वर्तमान दशा", `${PN[R.md.lord][1]}–${PN[R.ad.lord][1]}`, `${fmtMon(R.ad.end)} तक`]
+  ] : [
+    ["Lagna · लग्न", `${SIGN_RO[R.lag]} ${SIGN_HI[R.lag]}`, deg(r.Lagna.l)],
+    ["Rashi · राशि", `${SIGN_RO[R.moonS]} ${SIGN_HI[R.moonS]}`, SIGN_EN[R.moonS] + " Moon"],
+    ["Nakshatra · नक्षत्र", NAK_RO[r.Moon.nk], `${NAK_HI[r.Moon.nk]}, pada ${r.Moon.pada}`],
+    ["Name letter · नामाक्षर", `${ak[pi]} · ${ak[pi + 1]}`, `All ${NAK_RO[r.Moon.nk]} letters: ${[0,2,4,6].map(j => ak[j]).join(", ")}`],
     ["Dasha now · वर्तमान दशा", `${PN[R.md.lord][0]}–${PN[R.ad.lord][0]}`, `${PN[R.md.lord][1]}–${PN[R.ad.lord][1]}, to ${fmtMon(R.ad.end)}`]
   ];
   $("facts").innerHTML = facts.map(f => `<div class="fact"><small>${f[0]}</small><b>${esc(f[1])}</b><small>${esc(f[2])}</small></div>`).join("");
   const cc = D.CHARTS.find(c => c.id === chartSel) || D.CHARTS[0];
-  $("c-title").innerHTML = `${esc(cc.en)} <span class="h3h">${cc.hi}</span>`;
+  $("c-title").innerHTML = hiOn() ? esc(cc.hi) : `${esc(cc.en)} <span class="h3h">${cc.hi}</span>`;
   $("c-topic").textContent = cc.topic;
   $("c-brief").textContent = cc.brief;
   $("c-d2").innerHTML = chartSVG(chartTexts(R, cc.id));
-  $("chips").innerHTML = D.CHARTS.map(c => `<button type="button" role="tab" data-chart="${c.id}" aria-selected="${c.id === cc.id}"><b>${esc(c.topic)}</b><small>${c.id === "MOON" ? "Moon chart" : c.id}</small></button>`).join("");
+  $("chips").innerHTML = D.CHARTS.map(c => `<button type="button" role="tab" data-chart="${c.id}" aria-selected="${c.id === cc.id}"><b>${esc(c.s)}</b><small>${c.id === "MOON" ? L("Moon", "चंद्र") : c.id}</small></button>`).join("");
   renderReading(R);
-  $("slider-v").textContent = `${fmtTime(R.birth)} (${R.off > 0 ? "+" : ""}${R.off} min)`;
-  $("t-pl").innerHTML = `<thead><tr><th>Planet</th><th>Sign</th><th>Degree</th><th>House</th><th>Nakshatra</th><th>Notes</th></tr></thead><tbody>` +
-    R.rows.map(x => `<tr><td>${pname(x.k)}</td><td>${SIGN[x.s]}<span class="hi">${SIGN_HI[x.s]}</span></td><td class="n">${deg(x.l)}</td><td class="n">${x.house}</td><td>${NAK[x.nk]} ${x.pada}<span class="hi">${NAK_HI[x.nk]}</span></td><td>${x.tags.map(t => `<span class="tag">${t}</span>`).join("")}</td></tr>`).join("") + "</tbody>";
+  $("slider-v").textContent = `${fmtTime(R.birth)} (${R.off > 0 ? "+" : ""}${R.off} ${L("min", "मिनट")})`;
+  $("t-pl").innerHTML = `<thead><tr><th>${L("Planet", "ग्रह")}</th><th>${L("Sign", "राशि")}</th><th>${L("Degree", "अंश")}</th><th>${L("House", "भाव")}</th><th>${L("Nakshatra", "नक्षत्र")}</th><th>${L("Notes", "टिप्पणी")}</th></tr></thead><tbody>` +
+    R.rows.map(x => `<tr><td>${pname(x.k)}</td><td>${hiOn() ? SIGN_HI[x.s] : `${SIGN_RO[x.s]}<span class="hi">${SIGN_HI[x.s]}</span>`}</td><td class="n">${deg(x.l)}</td><td class="n">${x.house}</td><td>${hiOn() ? `${NAK_HI[x.nk]} ${x.pada}` : `${NAK_RO[x.nk]} ${x.pada}<span class="hi">${NAK_HI[x.nk]}</span>`}</td><td>${x.tags.map(t => `<span class="tag">${TAG[t][hiOn() ? 1 : 0]}</span>`).join("")}</td></tr>`).join("") + "</tbody>";
   const yg = yogas(R), ids = new Set(yg.map(y => y.id));
   renderPredictions(R, yg);
-  $("yogas").innerHTML = yg.length ? yg.map(y => { const Y = D.YOGAS[y.id]; return `<div class="yc${["kemadruma","grahan","chandal","shakata"].includes(y.id) ? " warn" : ""}"><b>${esc(Y[0])}</b><span class="yh">${Y[1]}</span><p>${esc(y.detail)}</p><p class="why">${esc(Y[2])}</p></div>`; }).join("") : `<p class="small">No major yogas found.</p>`;
-  $("yogas-all").innerHTML = Object.entries(D.YOGAS).map(([id, Y]) => `<div class="yc"><b>${esc(Y[0])}</b><span class="yh">${Y[1]}</span>${ids.has(id) ? ' <span class="tag">in this chart</span>' : ""}<p class="why">${esc(Y[2])}</p></div>`).join("");
-  const now = new Date();
+  $("yogas").innerHTML = yg.length ? yg.map(y => { const Y = D.YOGAS[y.id]; return `<div class="yc${["kemadruma","grahan","chandal","shakata"].includes(y.id) ? " warn" : ""}"><b>${esc(Y[0])}</b><span class="yh">${Y[1]}</span><p>${esc(y.detail)}</p><p class="why">${esc(Y[2])}</p></div>`; }).join("") : `<p class="small">${L("No major yogas found.", "कोई बड़ा योग नहीं मिला।")}</p>`;
+  $("yogas-all").innerHTML = Object.entries(D.YOGAS).map(([id, Y]) => `<div class="yc"><b>${esc(Y[0])}</b><span class="yh">${Y[1]}</span>${ids.has(id) ? ` <span class="tag">${L("in this chart", "इस कुंडली में")}</span>` : ""}<p class="why">${esc(Y[2])}</p></div>`).join("");
   const pc = R.pc, ti = pc.tithi % 15 === 14 ? (pc.paksha ? 15 : 14) : pc.tithi % 15;
-  const prow = [["Vaar · वार", D.VAAR[pc.vaar]], ["Paksha · पक्ष", pc.paksha ? ["Krishna (waning)", "कृष्ण"] : ["Shukla (waxing)", "शुक्ल"]], ["Tithi · तिथि", D.TITHI[ti]], ["Nakshatra · नक्षत्र", [NAK[r.Moon.nk], NAK_HI[r.Moon.nk]]], ["Yoga · योग", D.YOGA27[pc.yoga]], ["Karana · करण", D.KARANA[pc.karana]], ["Sunrise · सूर्योदय", [pc.sunrise ? fmtTime(pc.sunrise) : "—", ""]]];
-  $("panchang").innerHTML = prow.map(p => `<dt>${p[0]}</dt><dd>${esc(p[1][0])} <span class="small">${esc(p[1][1])}</span></dd>`).join("") + `<dt></dt><dd class="small">The Vedic day starts at sunrise, so a birth before sunrise counts as the previous vaar.</dd>`;
+  const prow = [[L("Vaar · वार", "वार"), D.VAAR[pc.vaar]], [L("Paksha · पक्ष", "पक्ष"), hiOn() ? [pc.paksha ? "कृष्ण पक्ष (घटता चंद्र)" : "शुक्ल पक्ष (बढ़ता चंद्र)", ""] : pc.paksha ? ["Krishna (waning)", "कृष्ण"] : ["Shukla (waxing)", "शुक्ल"]], [L("Tithi · तिथि", "तिथि"), D.TITHI[ti]], [L("Nakshatra · नक्षत्र", "नक्षत्र"), hiOn() ? [NAK_HI[r.Moon.nk], ""] : [NAK_RO[r.Moon.nk], NAK_HI[r.Moon.nk]]], [L("Yoga · योग", "योग"), D.YOGA27[pc.yoga]], [L("Karana · करण", "करण"), D.KARANA[pc.karana]], [L("Sunrise · सूर्योदय", "सूर्योदय"), [pc.sunrise ? fmtTime(pc.sunrise) : "—", ""]]];
+  $("panchang").innerHTML = prow.map(p => `<dt>${p[0]}</dt><dd>${esc(p[1][0])} <span class="small">${esc(p[1][1])}</span></dd>`).join("") + `<dt></dt><dd class="small">${L("The Vedic day starts at sunrise, so a birth before sunrise counts as the previous vaar.", "वैदिक दिन सूर्योदय से शुरू होता है, इसलिए सूर्योदय से पहले का जन्म पिछले वार में गिना जाता है।")}</dd>`;
   const lagL = LORD[R.lag], rasL = LORD[R.moonS], next = R.das[R.das.indexOf(R.md) + 1];
   const cards = [
-    [BEAD[lagL], `For the Lagna lord ${pn(lagL)}. Most pundits treat this as the main bead.`],
-    [BEAD[R.md.lord], `For the running ${PN[R.md.lord][0]} mahadasha, until ${fmtMon(R.md.end)}.` + (next && (R.md.end - now) < 3 * YR ? ` After that, ${PN[next.lord][0]} mahadasha points to the ${BEAD[next.lord]}.` : "")],
-    [BEAD[rasL], `For the Moon-sign lord ${pn(rasL)}.`]
+    [lagL, L(`For the Lagna lord ${pn(lagL)}. Most pundits treat this as the main bead.`, `लग्न के स्वामी ${pn(lagL)} के लिए। ज़्यादातर पंडित इसे मुख्य रुद्राक्ष मानते हैं।`)],
+    [R.md.lord, L(`For the running ${nm(R.md.lord)} mahadasha, until ${fmtMon(R.md.end)}.`, `चल रही ${nm(R.md.lord)} महादशा के लिए, ${fmtMon(R.md.end)} तक।`) + (next && (R.md.end - now) < 3 * YR ? L(` After that, ${nm(next.lord)} mahadasha points to the ${bead(next.lord)}.`, ` उसके बाद ${nm(next.lord)} महादशा के लिए ${bead(next.lord)} ठीक रहेगा।`) : "")],
+    [rasL, L(`For the Moon-sign lord ${pn(rasL)}.`, `चंद्र राशि के स्वामी ${pn(rasL)} के लिए।`)]
   ];
-  if (R.ss.active || (R.ss.next - now) < 2 * YR) { const c7 = cards.find(c => c[0] === "7-mukhi"); if (c7) c7[1] += " It is also the usual bead for Shani's Sade Sati, which " + (R.ss.active ? "is running now." : "begins about " + fmtMon(R.ss.next) + "."); else cards.push(["7-mukhi", "The usual bead for Shani's Sade Sati (see the doshas above)."]); }
+  if (R.ss.active || (R.ss.next - now) < 2 * YR) { const c7 = cards.find(c => c[0] === "Saturn"); if (c7) c7[1] += L(" It is also the usual bead for Shani's Sade Sati, which " + (R.ss.active ? "is running now." : "begins about " + fmtMon(R.ss.next) + "."), " यही शनि की साढ़ेसाती का भी सामान्य रुद्राक्ष है, जो " + (R.ss.active ? "अभी चल रही है।" : "लगभग " + fmtMon(R.ss.next) + " में शुरू होगी।")); else cards.push(["Saturn", L("The usual bead for Shani's Sade Sati (see the doshas above).", "शनि की साढ़ेसाती के लिए सामान्य रुद्राक्ष (ऊपर दोष देखें)।")]); }
   const seen = new Set();
-  $("rud").innerHTML = cards.filter(c => !seen.has(c[0] + c[1]) && seen.add(c[0] + c[1])).map(c => `<div class="yc"><b>${c[0]}</b><p>${c[1]}</p></div>`).join("");
-  const gemFor = [[1, "Lagna lord"], [5, "5th lord (luck, intellect)"], [9, "9th lord (fortune, dharma)"]], gseen = new Set();
+  $("rud").innerHTML = cards.filter(c => !seen.has(c[0] + c[1]) && seen.add(c[0] + c[1])).map(c => `<div class="yc"><b>${bead(c[0])}</b><p>${c[1]}</p></div>`).join("");
+  const gemFor = [[1, L("Lagna lord", "लग्न का स्वामी")], [5, L("5th lord (luck, intellect)", "पांचवें भाव का स्वामी (भाग्य, बुद्धि)")], [9, L("9th lord (fortune, dharma)", "नौवें भाव का स्वामी (भाग्य, धर्म)")]], gseen = new Set();
   $("gems").innerHTML = gemFor.filter(([h]) => { const p = lordOf(R, h); if (gseen.has(p)) return false; gseen.add(p); return true; }).map(([h, why]) => {
     const p = lordOf(R, h), bad = OWN[p].map(s => hFromLag(R, s)).filter(x => [6, 8, 12].includes(x) && x !== h);
-    return `<div class="yc"><b>${D.GEM[p][0]}</b><span class="yh">${D.GEM[p][1]}</span><p>${why}: ${pn(p)}.${bad.length ? ` ${PN[p][0]} also rules the ${bad.map(ORD).join(" and ")} house, so ask a pundit before wearing it.` : ""}</p><p class="why">${D.GEMNOTE[p]}</p></div>`;
+    return `<div class="yc"><b>${D.GEM[p][0]}</b><span class="yh">${D.GEM[p][1]}</span><p>${why}: ${pn(p)}${L(".", "।")}${bad.length ? L(` ${nm(p)} also rules the ${bad.map(ORD).join(" and ")} house, so ask a pundit before wearing it.`, ` ${nm(p)} ${bad.map(OH).join(" और ")} भाव का भी स्वामी है, इसलिए पहनने से पहले किसी पंडित से पूछें।`) : ""}</p><p class="why">${D.GEMNOTE[p]}</p></div>`;
   }).join("");
   const arc = (x, a, b) => ((x - a + 360) % 360) < ((b - a + 360) % 360), pos = R.pos, sv = SEVEN.map(k => pos[k].lon);
   const ks = sv.every(x => arc(x, pos.Rahu.lon, pos.Ketu.lon)) || sv.every(x => arc(x, pos.Ketu.lon, pos.Rahu.lon));
   const MH = [1, 2, 4, 7, 8, 12], mL = r.Mars.house, mM = hFrom(r.Mars.s, R.moonS), strong = [0, 7, 9].includes(r.Mars.s);
-  let mg = `<b>Mangal dosha:</b> Mars is in house ${mL} from the Lagna and ${mM} from the Moon. `;
-  mg += MH.includes(mL) || MH.includes(mM) ? (MH.includes(mL) ? "That is a manglik position from the Lagna" : "It is manglik only when counted from the Moon") + (strong ? ", but Mars in its own or exalted sign is a standard cancellation." : ".") : "Not manglik.";
-  $("dos").innerHTML = [ks ? "<b>Kaal Sarp:</b> yes. All seven planets sit on one side of the Rahu–Ketu axis." : "<b>Kaal Sarp:</b> no. Planets sit on both sides of the Rahu–Ketu axis.", mg,
-    R.ss.active ? `<b>Sade Sati:</b> running now (phase ${R.ss.phase} of 3), until about ${fmtMon(R.ss.until)}.` : `<b>Sade Sati:</b> not running. Next begins about ${fmtMon(R.ss.next)}.`].map(x => `<li>${x}</li>`).join("");
-  $("t-varga").innerHTML = `<thead><tr><th>Area of life</th><th>Your chart in one line</th><th>Verdict</th></tr></thead><tbody>` +
-    D.CHARTS.map(c => { const Z = analyze(R, c.id); return `<tr data-open-chart="${c.id}"><td><b>${esc(c.topic)}</b><span class="hi">${esc(c.en)} · ${c.hi}</span></td><td>${esc(Z.short)}</td><td><span class="vd ${Z.verdict === "Mostly supportive" ? "g" : Z.verdict === "Needs care" ? "b" : "m"}">${Z.verdict}</span></td></tr>`; }).join("") + "</tbody>";
-  $("print-charts").innerHTML = ["MOON", "D9", "D10", "D7"].map(id => { const c = D.CHARTS.find(x => x.id === id); return `<div class="chart"><h3>${esc(c.en)} · ${c.hi}</h3>${chartSVG(chartTexts(R, id))}</div>`; }).join("");
+  let mg = L(`<b>Mangal dosha:</b> Mars is in house ${mL} from the Lagna and ${mM} from the Moon. `, `<b>मंगल दोष:</b> मंगल लग्न से ${OH(mL)} भाव में और चंद्र से ${OH(mM)} भाव में है। `);
+  mg += MH.includes(mL) || MH.includes(mM) ? (MH.includes(mL) ? L("That is a manglik position from the Lagna", "यह लग्न से मांगलिक स्थिति है") : L("It is manglik only when counted from the Moon", "यह सिर्फ़ चंद्र से गिनने पर मांगलिक है")) + (strong ? L(", but Mars in its own or exalted sign is a standard cancellation.", ", पर अपनी या उच्च राशि में मंगल होने से यह दोष सामान्यतः भंग माना जाता है।") : L(".", "।")) : L("Not manglik.", "मांगलिक नहीं।");
+  $("dos").innerHTML = [ks ? L("<b>Kaal Sarp:</b> yes. All seven planets sit on one side of the Rahu–Ketu axis.", "<b>कालसर्प:</b> हां। सातों ग्रह राहु-केतु की धुरी के एक ही ओर हैं।") : L("<b>Kaal Sarp:</b> no. Planets sit on both sides of the Rahu–Ketu axis.", "<b>कालसर्प:</b> नहीं। ग्रह राहु-केतु की धुरी के दोनों ओर हैं।"), mg,
+    R.ss.active ? L(`<b>Sade Sati:</b> running now (phase ${R.ss.phase} of 3), until about ${fmtMon(R.ss.until)}.`, `<b>साढ़ेसाती:</b> अभी चल रही है (3 में से ${R.ss.phase} चरण), लगभग ${fmtMon(R.ss.until)} तक।`) : L(`<b>Sade Sati:</b> not running. Next begins about ${fmtMon(R.ss.next)}.`, `<b>साढ़ेसाती:</b> अभी नहीं चल रही। अगली लगभग ${fmtMon(R.ss.next)} में शुरू होगी।`)].map(x => `<li>${x}</li>`).join("");
+  $("t-varga").innerHTML = `<thead><tr><th>${L("Area of life", "जीवन का क्षेत्र")}</th><th>${L("Your chart in one line", "एक पंक्ति में आपकी कुंडली")}</th><th>${L("Verdict", "नतीजा")}</th></tr></thead><tbody>` +
+    D.CHARTS.map(c => { const Z = analyze(R, c.id); return `<tr data-open-chart="${c.id}"><td><b>${esc(c.topic)}</b><span class="hi">${esc(c.en)} · ${c.hi}</span></td><td>${esc(Z.short)}</td><td><span class="vd ${Z.verdict === "Mostly supportive" ? "g" : Z.verdict === "Needs care" ? "b" : "m"}">${vlab(Z.verdict)}</span></td></tr>`; }).join("") + "</tbody>";
+  $("print-charts").innerHTML = ["MOON", "D9", "D10", "D7"].map(id => { const c = D.CHARTS.find(x => x.id === id); return `<div class="chart"><h3>${esc(hiOn() ? c.hi : c.en + " · " + c.hi)}</h3>${chartSVG(chartTexts(R, id))}</div>`; }).join("");
   const link = shareLink(R.inp);
-  $("b-wa").href = "https://wa.me/?text=" + encodeURIComponent(`${R.inp.name || "My"} Janam Kundali · जन्म कुंडली: ${link}`);
+  $("b-wa").href = "https://wa.me/?text=" + encodeURIComponent(`${R.inp.name && !isSample ? R.inp.name + L("'s", " की") : L("My", "मेरी")} ${L("Janam Kundali · जन्म कुंडली", "जन्म कुंडली")}: ${link}`);
   renderMilan();
 }
 
-
-function readingHTML(X, big) {
-  return `<p class="meta">${esc(X.when)} · ${esc(X.ages)}</p><h3>${esc(X.title)} <span class="h3h">${X.hi}</span></h3>
-<span class="tone ${X.tone.cls}">${X.tone.label}</span><span class="tag">${esc(X.theme)}</span>
-<p class="lead">${esc(X.paras[0])}</p>${X.paras.slice(1, big ? 9 : 2).map(p => `<p>${esc(p)}</p>`).join("")}
-<div class="dw"><div class="do"><b>Make the most of it</b><ul>${X.dos.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div><div class="wt"><b>Watch for</b><ul>${X.watch.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></div>
-<p class="basis">Based on: ${esc(X.basis)}</p>`;
-}
 function renderStory(R, A, cur, adl, tr, nextAd, yg) {
-  const now = new Date(), PLx = KD.PL, md = R.md, ad = R.ad, m = PLx[md.lord], hmd = R.r[md.lord].house, age = d => Math.max(0, Math.floor((d - R.birth) / YR));
-  const nextMd = R.das[R.das.indexOf(md) + 1], left = Math.max(1, Math.round((md.end - now) / (YR / 12)));
+  const now = new Date(), PLx = D.PL, md = R.md, ad = R.ad, m = PLx[md.lord], hmd = R.r[md.lord].house, age = d => Math.max(0, Math.floor((d - R.birth) / YR));
   const trk = Object.fromEntries(tr.map(t => [t.k, t])), areaScore = {}, LA = PR.lifeAreas(R, A, yg), vmap = {Strong: 1, Good: 0.5, Mixed: 0, "Needs care": -1};
-  Object.entries(KD.METER).forEach(([id, M]) => {
+  Object.entries(D.METER).forEach(([id, M]) => {
     let sc = 0;
     tr.forEach(t => { if (M.h.includes(t.hL)) sc += t.good ? 1 : -1; });
     [[ad.lord, adl.tone], [md.lord, cur.tone]].forEach(([k, T]) => { if (M.h.includes(R.r[k].house)) sc += ["rise", "good"].includes(T.cls) ? 1 : -1; });
-    const L = LA.find(x => x.id === {money: "wealth", work: "career", love: "marriage"}[id]); if (L) sc += vmap[L.verdict];
+    const La = LA.find(x => x.id === {money: "wealth", work: "career", love: "marriage"}[id]); if (La) sc += vmap[La.verdict];
     if (id === "calm" && (R.ss.active || (R.ss.next - now) < YR)) sc -= 1;
     if (id === "calm" && trk.Saturn && [4, 8, 1].includes(trk.Saturn.hM)) sc -= 1;
     areaScore[id] = Math.max(0, Math.min(4, Math.round(2 + sc)));
   });
-  $("meters").innerHTML = Object.entries(KD.METER).map(([id, M]) => { const v = areaScore[id]; return `<div class="meter">${ART.draw(M.art, ["mint", "blush", "butter", "sky"][Object.keys(KD.METER).indexOf(id)], "reveal")}<b>${M.t}, next 12 months</b><strong>${M.w[v]}</strong><span class="dots" aria-label="${v + 1} of 5">${[0, 1, 2, 3, 4].map(i => `<i class="${i <= v ? "on" : ""}"></i>`).join("")}</span></div>`; }).join("");
-  const span = 90, tint = {Sun: "butter", Moon: "sky", Mars: "blush", Mercury: "mint", Jupiter: "butter", Venus: "blush", Saturn: "sky", Rahu: "mint", Ketu: "sky"};
-  let rib = "", acc = 0;
-  R.das.forEach(d => { const a0 = Math.max(0, (d.start - R.birth) / YR), a1 = Math.min(span, (d.end - R.birth) / YR); if (a1 <= a0) return; const w = (a1 - a0) / span * 100; rib += `<span class="${d === md ? "cur" : ""}" style="width:${w.toFixed(2)}%;background:var(--${tint[d.lord]})" title="${PLx[d.lord].name}, ages ${Math.round(a0)}–${Math.round(a1)}">${w > 8.5 ? PLx[d.lord].name : ""}</span>`; acc += w; });
+  const dots = v => [0, 1, 2, 3, 4].map(i => `<i class="${i <= v ? "on" : ""}"></i>`).join("");
+  $("meters").innerHTML = Object.entries(D.METER).map(([id, M]) => { const v = areaScore[id]; return `<div class="meter">${ART.draw(M.art, ["mint", "blush", "butter", "sky"][Object.keys(D.METER).indexOf(id)], "reveal")}<b>${L(`${M.t}, next 12 months`, `${M.t}, अगले 12 महीने`)}</b><strong>${M.w[v]}</strong><span class="dots" aria-label="${v + 1} / 5">${dots(v)}</span></div>`; }).join("");
+  $("meters").setAttribute("aria-label", L("The next twelve months at a glance", "अगले बारह महीने एक नज़र में"));
+
+  /* Life in periods: bands to scale, every period labelled underneath in two staggered rows. */
+  const span = 90, bands = [];
+  R.das.forEach(d => { const a0 = Math.max(0, (d.start - R.birth) / YR), a1 = Math.min(span, (d.end - R.birth) / YR); if (a1 > a0) bands.push({d, a0, a1}); });
   const ageNow = (now - R.birth) / YR;
-  $("ribbon").innerHTML = rib + `<em class="pin" style="left:${Math.min(96, Math.max(4, ageNow / span * 100)).toFixed(1)}%">You are ${Math.floor(ageNow)}</em>`;
-  const rel = k => { if (k === md.lord) return ""; const r = hFrom(R.r[k].s, R.r[md.lord].s); return [6, 8, 12].includes(r) ? "It pulls a little against the bigger period, so expect a few detours." : [2, 11].includes(r) ? "Together with the bigger period it favours gains." : "It works smoothly with the bigger period."; };
-  const ch = [], ha = R.r[ad.lord].house;
-  ch.push({art: ART.house(ha, "mint", "reveal"), when: `Now until ${fmtMon(ad.end)}`, title: KD.AREA_T[ha], text: [`Inside the bigger period, ${PLx[ad.lord].name}, ${PLx[ad.lord].gloss}, sets the mood. It brings ${PLx[ad.lord].short} into ${KD.AREA[ha]}. ${rel(ad.lord)}`, KD.HDO[ha]]});
-  if (nextAd) { const hn = R.r[nextAd.lord].house; ch.push({art: ART.house(hn, "sky", "reveal"), when: `From ${fmtMon(nextAd.start)}`, title: KD.AREA_T[hn], text: [`Then ${PLx[nextAd.lord].name}, ${PLx[nextAd.lord].gloss}, takes over until ${fmtMon(nextAd.end)}, shifting your attention to ${KD.AREA[hn]}. ${KD.TONE_P[PR.tone(PR.score(R, A, nextAd.lord)).cls]}`]}); }
-  const sa = trk.Saturn, ju = trk.Jupiter, ra = trk.Rahu, ke = trk.Ketu;
-  if (sa) ch.push({art: ART.draw("hourglass", "blush", "reveal"), when: sa.until.split(",")[0], title: R.ss.active ? "Shani's long lesson" : (R.ss.next - now) < 2 * YR ? `Shani's long lesson begins ${fmtMon(R.ss.next)}` : "Shani, the slow teacher", text: [`Shani moves slowly, spending about two and a half years in each sign. ${KD.SAT_P[sa.hM]} You will feel it most in ${KD.AREA[sa.hL]}.`, !R.ss.active && (R.ss.next - now) < 2 * YR ? `Then comes Sade Sati: seven and a half years of responsibility and slow, solid growth. It is not a curse; many people build their most lasting work in it.` : ""]});
-  if (ju) ch.push({art: ART.draw("tree", "mint", "reveal"), when: ju.until.split(",")[0], title: `Guru's gift: ${KD.AREA_T[ju.hL].toLowerCase()}`, text: [`Guru, ${PLx.Jupiter.gloss}, changes sign about once a year. ${KD.JUP_P[ju.hM]} In your chart it lights up ${KD.AREA[ju.hL]}.`]});
-  if (ra && ke) ch.push({art: ART.draw("boat", "sky", "reveal"), when: ra.until.split(",")[0], title: "The restless pair", text: [`Rahu and Ketu, the two shadow planets, stay about eighteen months in each sign. Rahu is stirring up ${KD.NODE_P[ra.hM]}, working through ${KD.AREA[ra.hL]}. Ketu, opposite, quietly loosens your grip on ${KD.AREA[ke.hL]}.`]});
+  const bar = bands.map(b => `<i class="${b.d === md ? "cur" : ""}" style="width:${((b.a1 - b.a0) / span * 100).toFixed(2)}%;background:${RIBC[b.d.lord]}" title="${esc(PLx[b.d.lord].name)}"></i>`).join("");
+  const lab = bands.map((b, i) => { const c = (b.a0 + b.a1) / 2 / span * 100, side = c < 5 ? " l" : c > 95 ? " r" : ""; return `<span class="${i % 2 ? "lo" : ""}${side}${b.d === md ? " cur" : ""}" style="left:${side === " l" ? (b.a0 / span * 100).toFixed(2) : side === " r" ? (b.a1 / span * 100).toFixed(2) : c.toFixed(2)}%;--c:${RIBC[b.d.lord]}"><b>${esc(PLx[b.d.lord].name)}</b>${Math.round(b.a0)}–${Math.round(b.a1)}</span>`; }).join("");
+  $("ribbon").innerHTML = `<div class="rbar">${bar}</div><div class="rlab">${lab}</div><em class="pin" style="left:${Math.min(96, Math.max(4, ageNow / span * 100)).toFixed(1)}%">${L(`You are ${Math.floor(ageNow)}`, `आपकी उम्र ${Math.floor(ageNow)}`)}</em>`;
+
+  const rel = k => { if (k === md.lord) return ""; const rr = hFrom(R.r[k].s, R.r[md.lord].s); return [6, 8, 12].includes(rr) ? L("It pulls a little against the bigger period, so expect a few detours.", "यह बड़ी दशा से थोड़ा उल्टा खिंचता है, इसलिए कुछ घुमावदार रास्तों की उम्मीद रखें।") : [2, 11].includes(rr) ? L("Together with the bigger period it favours gains.", "बड़ी दशा के साथ मिलकर यह लाभ के पक्ष में है।") : L("It works smoothly with the bigger period.", "यह बड़ी दशा के साथ आसानी से तालमेल बिठाता है।"); };
+  const ch = [], ha = R.r[ad.lord].house, A1 = PLx[ad.lord];
+  ch.push({art: ART.house(ha, "mint", "reveal"), when: L(`Now until ${fmtMon(ad.end)}`, `अभी से ${fmtMon(ad.end)} तक`), title: D.AREA_T[ha], text: [L(`Inside the bigger period, ${A1.name}, ${A1.gloss}, sets the mood. It brings ${A1.short} into ${D.AREA[ha]}. ${rel(ad.lord)}`, `बड़ी दशा के भीतर ${A1.name}, ${A1.gloss}, माहौल तय करता है। यह ${D.AREA[ha]} में ${A1.short} लाता है। ${rel(ad.lord)}`), D.HDO[ha]]});
+  let hn = 0;
+  if (nextAd) { hn = R.r[nextAd.lord].house; const A2 = PLx[nextAd.lord]; ch.push({art: ART.house(hn, "sky", "reveal"), when: L(`From ${fmtMon(nextAd.start)}`, `${fmtMon(nextAd.start)} से`), title: D.AREA_T[hn], text: [L(`Then ${A2.name}, ${A2.gloss}, takes over until ${fmtMon(nextAd.end)}, shifting your attention to ${D.AREA[hn]}. ${D.TONE_P[PR.tone(PR.score(R, A, nextAd.lord)).cls]}`, `फिर ${fmtMon(nextAd.end)} तक ${A2.name}, ${A2.gloss}, कमान संभालता है, और आपका ध्यान ${D.AREA[hn]} की ओर ले जाता है। ${D.TONE_P[PR.tone(PR.score(R, A, nextAd.lord)).cls]}`)]}); }
+  const sa = trk.Saturn, ju = trk.Jupiter, ra = trk.Rahu, ke = trk.Ketu, soon = !R.ss.active && (R.ss.next - now) < 2 * YR;
+  if (sa) ch.push({art: ART.draw("hourglass", "blush", "reveal"), when: sa.until.split(",")[0], title: R.ss.active ? L("Shani's long lesson", "शनि का लंबा सबक") : soon ? L(`Shani's long lesson begins ${fmtMon(R.ss.next)}`, `शनि का लंबा सबक ${fmtMon(R.ss.next)} में शुरू`) : L("Shani, the slow teacher", "शनि, धीमे शिक्षक"), text: [L(`Shani moves slowly, spending about two and a half years in each sign. ${D.SAT_P[sa.hM]} You will feel it most in ${D.AREA[sa.hL]}.`, `शनि धीरे चलता है, हर राशि में लगभग ढाई साल रहता है। ${D.SAT_P[sa.hM]} इसका असर सबसे ज़्यादा ${D.AREA[sa.hL]} में महसूस होगा।`), soon ? L(`Then comes Sade Sati: seven and a half years of responsibility and slow, solid growth. It is not a curse; many people build their most lasting work in it.`, `फिर साढ़ेसाती आती है: साढ़े सात साल की ज़िम्मेदारी और धीमी पर पक्की बढ़त। यह कोई श्राप नहीं है; बहुत से लोग इसी समय अपना सबसे टिकाऊ काम बनाते हैं।`) : ""]});
+  if (ju) ch.push({art: ART.draw("tree", "mint", "reveal"), when: ju.until.split(",")[0], title: L(`Guru's gift: ${D.AREA_T[ju.hL].toLowerCase()}`, `गुरु का उपहार: ${D.AREA_T[ju.hL]}`), text: [L(`Guru, ${PLx.Jupiter.gloss}, changes sign about once a year. ${D.JUP_P[ju.hM]} In your chart it lights up ${D.AREA[ju.hL]}.`, `गुरु, ${PLx.Jupiter.gloss}, लगभग साल में एक बार राशि बदलता है। ${D.JUP_P[ju.hM]} आपकी कुंडली में यह ${D.AREA[ju.hL]} को रोशन करता है।`)]});
+  if (ra && ke) ch.push({art: ART.draw("boat", "sky", "reveal"), when: ra.until.split(",")[0], title: L("The restless pair", "बेचैन जोड़ी"), text: [L(`Rahu and Ketu, the two shadow planets, stay about eighteen months in each sign. Rahu is stirring up ${D.NODE_P[ra.hM]}, working through ${D.AREA[ra.hL]}. Ketu, opposite, quietly loosens your grip on ${D.AREA[ke.hL]}.`, `राहु और केतु, दोनों छाया ग्रह, हर राशि में लगभग अठारह महीने रहते हैं। राहु ${D.AREA[ra.hL]} के ज़रिए ${D.NODE_P[ra.hM]} जगा रहा है। सामने बैठा केतु चुपचाप ${D.AREA[ke.hL]} पर आपकी पकड़ ढीली करता है।`)]});
   $("chapters").innerHTML = ch.map((c, i) => `<article class="ch"><div class="ch-art ${i % 2 ? "l" : "r"}">${c.art}</div><p class="when">${esc(c.when)}</p><h3>${esc(c.title)}</h3>${c.text.filter(Boolean).map(t => `<p>${esc(t)}</p>`).join("")}</article>`).join("");
-  $("now-dw").innerHTML = `<div><h3>Lean into</h3><ul>${[KD.KAR[md.lord].do, KD.HDO[ha]].map(x => `<li>${esc(x)}</li>`).join("")}</ul></div><div><h3>Go easy on</h3><ul>${[KD.KAR[md.lord].watch, "Keep an eye on " + KD.HW[ha] + "."].map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
-  const tn = {Saturn: "Shani", Jupiter: "Guru", Rahu: "Rahu", Ketu: "Ketu"};
+  $("now-dw").innerHTML = `<div><h3>${L("Lean into", "इन पर ध्यान दें")}</h3><ul>${[D.KAR[md.lord].do, D.HDO[ha]].map(x => `<li>${esc(x)}</li>`).join("")}</ul></div><div><h3>${L("Go easy on", "इनसे संभलें")}</h3><ul>${[D.KAR[md.lord].watch, L("Keep an eye on " + D.HW[ha] + ".", "ध्यान रखें: " + D.HW[ha] + "।")].map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
+
+  /* The scroll story: a grand title, then one scene per idea with its dates, meaning and one piece of advice. */
   const split = t => { const w = t.split(" "), k = Math.ceil(w.length / 2); return [w.slice(0, k).join(" "), w.slice(k).join(" ")]; };
-  const sc = [], who = esc(R.inp.name && R.inp.name !== "Sample" ? R.inp.name : "You");
-  sc.push({art: ART.draw("kundali", "blush", "st"), tint: "blush", l: "Your story,", r: "right now", sub: `${who} · age ${Math.floor((now - R.birth) / YR)}. Scroll to see what your chart says about the next few years.`});
-  const yw = split(m.years);
-  sc.push({art: ART.planet(md.lord, "butter", "st"), tint: "butter", l: esc(yw[0]), r: esc(yw[1]), sub: `${m.name}'s period, ${istParts(md.start).y} to ${fmtMon(md.end)}. ${esc(m.gist.charAt(0).toUpperCase() + m.gist.slice(1))}.`});
-  const t1 = split(KD.AREA_T[ha]);
-  sc.push({art: ART.house(ha, "mint", "st"), tint: "mint", l: esc(t1[0]), r: esc(t1[1]), sub: `Now until ${fmtMon(ad.end)}: ${PLx[ad.lord].name} brings ${PLx[ad.lord].short} into ${esc(KD.AREA[ha])}.`});
-  if (nextAd) { const hn = R.r[nextAd.lord].house, t2 = split(KD.AREA_T[hn]); sc.push({art: ART.house(hn, "sky", "st"), tint: "sky", l: esc(t2[0]), r: esc(t2[1]), sub: `From ${fmtMon(nextAd.start)}: ${PLx[nextAd.lord].name} brings ${PLx[nextAd.lord].short} into ${esc(KD.AREA[hn])}.`}); }
-  if (sa) { const soon = !R.ss.active && (R.ss.next - now) < 2 * YR; sc.push({art: ART.draw("hourglass", "blush", "st"), tint: "blush", l: R.ss.active || soon ? "Shani's long" : "Shani, the", r: R.ss.active || soon ? "lesson" : "slow teacher", sub: soon ? `Sade Sati begins ${fmtMon(R.ss.next)}: seven and a half years of responsibility and slow, solid growth.` : R.ss.active ? `Sade Sati runs until about ${fmtMon(R.ss.until)}. Patience now builds what lasts.` : esc(KD.SAT_P[sa.hM])}); }
-  if (ju) sc.push({art: ART.draw("tree", "mint", "st"), tint: "mint", l: "Guru's", r: "gift", sub: `${esc(KD.JUP_P[ju.hM])} ${ju.until.split(",")[0]}.`});
-  sc.push({art: ART.draw("kundali", "butter", "st"), tint: "butter", l: "Read the", r: "full story", sub: "Your next twelve months, your life in periods, and what to lean into, just below."});
+  const who = esc(R.inp.name && R.inp.name !== "Sample" ? R.inp.name : L("You", "आप"));
+  const tw = hiOn() ? ["आपका", "जीवन,", "अभी"] : ["Your", "life", "right now"];
+  $("h-now").innerHTML = tw.map((w, i) => i === 2 ? `<em class="w" style="--i:${i}">${w}<svg class="swash" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="M6 26C110 6 270 4 394 22"/></svg></em>` : `<span class="w" style="--i:${i}">${w}</span>`).join(" ");
+  $("st-kick").textContent = L("Your life right now", "आपका जीवन, अभी");
+  $("st-meta").innerHTML = L(`<b>${who}</b>, age ${age(now)}. You are in <b>${esc(m.name)}'s period</b> until ${fmtMon(md.end)}, and inside it, <b>${esc(PLx[ad.lord].name)}</b> until ${fmtMon(ad.end)}.`, `<b>${who}</b>, उम्र ${age(now)}। ${fmtMon(md.end)} तक आप <b>${esc(m.name)} की दशा</b> में हैं, और उसके भीतर ${fmtMon(ad.end)} तक <b>${esc(PLx[ad.lord].name)}</b> की।`) + `<span class="cue">${L("Scroll down to read your next few years ↓", "अपने आने वाले साल पढ़ने के लिए नीचे स्क्रॉल करें ↓")}</span>`;
+  const subH = (when, what, tipLabel, tip) => `<b class="when">${esc(when)}</b><p class="what">${what}</p>` + (tip ? `<p class="tip"><i>${tipLabel}</i> ${esc(tip)}</p>` : "");
+  const lean = L("Lean into:", "ध्यान दें:"), mind = L("Mind:", "सावधानी:");
+  const sc = [{art: `<svg class="art" viewBox="0 0 240 240"></svg>`, tint: "blush", l: "", r: "", sub: ""}];
+  const yw = split(m.years), T0 = cur.tone;
+  sc.push({art: ART.planet(md.lord, "paper", "st"), tint: "butter", l: esc(yw[0]), r: esc(yw[1]),
+    sub: subH(L(`${m.name}'s period · ${fmtMon(md.start)} – ${fmtMon(md.end)} · ages ${age(md.start)}–${age(md.end)}`, `${m.name} की दशा · ${fmtMon(md.start)} – ${fmtMon(md.end)} · उम्र ${age(md.start)}–${age(md.end)}`),
+      esc(L(`${m.gist.charAt(0).toUpperCase() + m.gist.slice(1)}. In your chart it plays out mostly in ${D.AREA[hmd]}. ${D.TONE_P[T0.cls]}`, `${m.gist}। आपकी कुंडली में इसका असर ज़्यादातर ${D.AREA[hmd]} में दिखता है। ${D.TONE_P[T0.cls]}`)), lean, D.KAR[md.lord].do)});
+  const t1 = split(D.AREA_T[ha]);
+  sc.push({art: ART.house(ha, "paper", "st"), tint: "mint", l: esc(t1[0]), r: esc(t1[1]),
+    sub: subH(L(`Now until ${fmtMon(ad.end)} · ${A1.name}'s sub-period`, `अभी से ${fmtMon(ad.end)} तक · ${A1.name} की अंतर्दशा`), esc(L(`${A1.name} brings ${A1.short} into ${D.AREA[ha]}. ${rel(ad.lord)}`, `${A1.name} ${D.AREA[ha]} में ${A1.short} लाता है। ${rel(ad.lord)}`)), lean, D.HDO[ha])});
+  if (nextAd) { const t2 = split(D.AREA_T[hn]), A2 = PLx[nextAd.lord], T2 = PR.tone(PR.score(R, A, nextAd.lord));
+    sc.push({art: ART.house(hn, "paper", "st"), tint: "sky", l: esc(t2[0]), r: esc(t2[1]),
+      sub: subH(L(`Next: ${fmtMon(nextAd.start)} – ${fmtMon(nextAd.end)} · ${A2.name}'s sub-period`, `आगे: ${fmtMon(nextAd.start)} – ${fmtMon(nextAd.end)} · ${A2.name} की अंतर्दशा`), esc(L(`${A2.name} turns your attention to ${D.AREA[hn]}. ${D.TONE_P[T2.cls]}`, `${A2.name} आपका ध्यान ${D.AREA[hn]} की ओर ले जाता है। ${D.TONE_P[T2.cls]}`)), lean, D.HDO[hn])}); }
+  if (sa) { const big = R.ss.active || soon;
+    sc.push({art: ART.draw("hourglass", "paper", "st"), tint: "blush", l: big ? L("Shani's long", "शनि का") : L("Shani, the", "शनि, धीमे"), r: big ? L("lesson", "लंबा सबक") : L("slow teacher", "शिक्षक"),
+      sub: subH(soon ? L(`Sade Sati begins ${fmtMon(R.ss.next)} · seven and a half years`, `साढ़ेसाती ${fmtMon(R.ss.next)} में शुरू · साढ़े सात साल`) : R.ss.active ? L(`Sade Sati, until about ${fmtMon(R.ss.until)}`, `साढ़ेसाती, लगभग ${fmtMon(R.ss.until)} तक`) : sa.until.split(",")[0],
+        esc(soon ? L(`Until then: ${D.SAT_P[sa.hM].charAt(0).toLowerCase() + D.SAT_P[sa.hM].slice(1)} From ${fmtMon(R.ss.next)}, seven and a half years of responsibility and slow, solid growth begin. It is not a curse; many people build their most lasting work in it.`, `तब तक: ${D.SAT_P[sa.hM]} ${fmtMon(R.ss.next)} से साढ़े सात साल की ज़िम्मेदारी और धीमी पर पक्की बढ़त शुरू होगी। यह कोई श्राप नहीं; बहुत लोग इसी में अपना सबसे टिकाऊ काम बनाते हैं।`)
+          : L(`${D.SAT_P[sa.hM]} You will feel it most in ${D.AREA[sa.hL]}.`, `${D.SAT_P[sa.hM]} इसका असर सबसे ज़्यादा ${D.AREA[sa.hL]} में होगा।`)), mind, D.KAR.Saturn.do)}); }
+  if (ju) sc.push({art: ART.draw("tree", "paper", "st"), tint: "mint", l: L("Guru's", "गुरु का"), r: L("gift", "उपहार"),
+    sub: subH(ju.until.split(",")[0], esc(L(`${D.JUP_P[ju.hM]} In your chart it lights up ${D.AREA[ju.hL]}.`, `${D.JUP_P[ju.hM]} आपकी कुंडली में यह ${D.AREA[ju.hL]} को रोशन करता है।`)), lean, D.HDO[ju.hL])});
+  const mini = Object.entries(D.METER).map(([id, M]) => `<span><b>${esc(M.t)}</b>${esc(M.w[areaScore[id]])}</span>`).join("");
+  sc.push({art: ART.draw("kundali", "paper", "st"), tint: "butter", l: L("Your next", "आपके अगले"), r: L("12 months", "12 महीने"),
+    sub: `<b class="when">${L("At a glance", "एक नज़र में")}</b><div class="mini">${mini}</div><p class="tip">${L("Keep scrolling for the full story: each chapter, your life in periods, and what to lean into.", "पूरी कहानी के लिए नीचे पढ़ते रहें: हर अध्याय, दशाओं में आपका जीवन, और किन बातों पर ध्यान दें।")}</p>`});
   Story.set(sc);
-  $("now-tech").innerHTML = `<p><b>${esc(PN[md.lord][0])} mahadasha, ${esc(PN[ad.lord][0])} antardasha.</b> ${esc(cur.paras[0])}</p><p>${esc(adl.text)}</p>` + tr.map(t => `<p><b>${tn[t.k]} in ${SIGN[t.s]}</b> (${ORD(t.hL)} from Lagna, ${ORD(t.hM)} from Moon). ${esc(t.text)} ${esc(t.until)}.</p>`).join("");
+  $("now-tech").innerHTML = `<p><b>${L(`${esc(nm(md.lord))} mahadasha, ${esc(nm(ad.lord))} antardasha.`, `${esc(nm(md.lord))} महादशा, ${esc(nm(ad.lord))} अंतर्दशा।`)}</b> ${esc(cur.paras[0])}</p><p>${esc(adl.text)}</p>` + tr.map(t => `<p><b>${L(`${nm(t.k)} in ${SIGN[t.s]}`, `${nm(t.k)} ${SIGN[t.s]} में`)}</b> ${L(`(${ORD(t.hL)} from Lagna, ${ORD(t.hM)} from Moon).`, `(लग्न से ${OH(t.hL)}, चंद्र से ${OH(t.hM)} भाव में)।`)} ${esc(t.text)} ${esc(t.until)}${L(".", "।")}</p>`).join("");
   revealArt();
 }
 let artObs = null;
@@ -405,33 +457,42 @@ function renderPredictions(R, yg) {
   const nextAd = R.md.ads[R.md.ads.indexOf(R.ad) + 1] || (R.das[R.das.indexOf(R.md) + 1] || {}).ads?.[0];
   renderStory(R, A, cur, adl, tr, nextAd, yg);
   const LART = {career: "stairs", marriage: "rings", wealth: "coins"}, LT = {career: "mint", marriage: "blush", wealth: "butter"};
-  $("life-cards").innerHTML = PR.lifeAreas(R, A, yg).map(L => `<article class="lc">${ART.draw(LART[L.id], LT[L.id], "reveal lc-art")}<h3>${esc(L.title)} <span class="hh">${L.hi}</span></h3><span class="tone ${{Strong: "rise", Good: "good", Mixed: "mixed", "Needs care": "test"}[L.verdict]}">${L.verdict}</span>
-<p class="lead2">${esc(L.paras[0].replace(/^In short: /, "").replace(/^./, c => c.toUpperCase()))}</p>
-${L.wins.length ? `<div class="wins"><b>When it matters most</b><ul>${L.wins.map(w => `<li>${esc(w)}</li>`).join("")}</ul></div>` : ""}
-<details class="why"><summary>Why the chart says this</summary>${L.paras.slice(1).map(p => `<p>${esc(p)}</p>`).join("")}<p class="basis">Based on: ${esc(L.basis)}</p></details></article>`).join("");
+  $("life-cards").innerHTML = PR.lifeAreas(R, A, yg).map(La => `<article class="lc">${ART.draw(LART[La.id], LT[La.id], "reveal lc-art")}<h3>${esc(La.title)} <span class="hh">${La.hi}</span></h3><span class="tone ${{Strong: "rise", Good: "good", Mixed: "mixed", "Needs care": "test"}[La.verdict]}">${PR.vlabel(La.verdict)}</span>
+<p class="lead2">${esc(La.paras[0].replace(/^(In short|संक्षेप में): /, "").replace(/^./, c => c.toUpperCase()))}</p>
+${La.wins.length ? `<div class="wins"><b>${L("When it matters most", "सबसे अहम समय")}</b><ul>${La.wins.map(w => `<li>${esc(w)}</li>`).join("")}</ul></div>` : ""}
+<details class="why"><summary>${L("Why the chart says this", "कुंडली ऐसा क्यों कहती है")}</summary>${La.paras.slice(1).map(p => `<p>${esc(p)}</p>`).join("")}<p class="basis">${L("Based on", "आधार")}: ${esc(La.basis)}</p></details></article>`).join("");
   if (!mdSel || !R.das.some(d => d.lord === mdSel)) mdSel = R.md.lord;
   const yrs = d => (d.end - d.start) / YR;
-  $("t-md").innerHTML = R.das.slice(0, 9).map(d => `<button type="button" class="tr${d === R.md ? " now" : ""}" role="tab" aria-selected="${d.lord === mdSel}" data-md="${d.lord}"><span><b>${PN[d.lord][0]}</b><span class="hi">${PN[d.lord][1]}</span></span><span class="bar"><i style="width:${Math.max(4, yrs(d) / 20 * 100).toFixed(1)}%"></i></span><span class="n">${fmtMon(d.start)} – ${fmtMon(d.end)}</span></button>`).join("");
+  $("t-md").innerHTML = R.das.slice(0, 9).map(d => `<button type="button" class="tr${d === R.md ? " now" : ""}" role="tab" aria-selected="${d.lord === mdSel}" data-md="${d.lord}"><span><b>${nm(d.lord)}</b>${hiOn() ? "" : `<span class="hi">${PN[d.lord][1]}</span>`}</span><span class="bar"><i style="width:${Math.max(4, yrs(d) / 20 * 100).toFixed(1)}%"></i></span><span class="n">${fmtMon(d.start)} – ${fmtMon(d.end)}</span></button>`).join("");
   const md = R.das.find(d => d.lord === mdSel), X = PR.dashaReading(R, A, md, yg);
-  const PLm = KD.PL[md.lord], hmd = R.r[md.lord].house;
-  $("md-read").innerHTML = `<div class="ch-art r">${ART.planet(md.lord, "butter", "reveal")}</div><p class="meta">${esc(X.when)} · ${esc(X.ages)}</p><h3>${esc(PLm.years.replace("Your ", "The "))} <span class="h3h">${X.hi}</span></h3><span class="tone ${X.tone.cls}">${X.tone.label}</span>
-<p class="lead">During ${PLm.name}'s period, ${esc(PLm.gist)}. In your chart it plays out mostly in ${esc(KD.AREA[hmd])}. ${esc(KD.TONE_P[X.tone.cls])}</p>
-<div class="dw"><div class="do"><b>Make the most of it</b><ul>${X.dos.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div><div class="wt"><b>Watch for</b><ul>${X.watch.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></div>
-<details class="why"><summary>The astrology behind this period</summary>${X.paras.map(p => `<p>${esc(p)}</p>`).join("")}<p class="basis">Based on: ${esc(X.basis)}</p></details>` + `<h3 style="font-size:28px;margin-top:22px">Sub-periods <span class="h3h">अंतर्दशा</span></h3><div class="ads">` +
-    md.ads.map(ad => { const L = PR.adLine(R, A, md, ad), c = ad.start <= now && now < ad.end; return `<div class="ad${c ? " cur" : ""}"><header><b>${PN[md.lord][0]}–${PN[ad.lord][0]}</b><span>${esc(L.when)} · age ${Math.max(0, Math.floor((ad.start - R.birth) / YR))}</span><span class="tag">${L.tone.label.replace("A ", "").replace(" period", "")}</span>${c ? '<span class="tag">now</span>' : ""}</header><p>${esc(L.text)}</p></div>`; }).join("") + "</div>";
+  const PLm = D.PL[md.lord], hmd = R.r[md.lord].house;
+  let lastSep = "";
+  const sepFor = ad => ad.end <= now ? "past" : ad.start <= now ? "now" : "next";
+  const adHTML = md.ads.map(ad => {
+    const Ln = PR.adLine(R, A, md, ad), st = sepFor(ad), c = st === "now";
+    let sep = "";
+    if (md === R.md && st !== lastSep) { sep = `<p class="adsep ${st}">${{past: L("Earlier", "पहले"), now: L("Now", "अभी"), next: L("Ahead", "आगे")}[st]}</p>`; lastSep = st; }
+    return sep + `<div class="ad${c ? " cur" : ""}${md === R.md && st === "past" ? " past" : ""}"><header><b>${nm(md.lord)}–${nm(ad.lord)}</b><span>${esc(Ln.when)} · ${L("age", "उम्र")} ${Math.max(0, Math.floor((ad.start - R.birth) / YR))}</span><span class="tag">${Ln.tone.short}</span>${c ? `<span class="tag">${L("now", "अभी")}</span>` : ""}</header><p>${esc(Ln.text)}</p></div>`;
+  }).join("");
+  $("md-read").innerHTML = `<div class="ch-art r">${ART.planet(md.lord, "butter", "reveal")}</div><p class="meta">${esc(X.when)} · ${esc(X.ages)}</p><h3>${esc(hiOn() ? PLm.years : PLm.years.replace("Your ", "The "))} <span class="h3h">${X.hi}</span></h3><span class="tone ${X.tone.cls}">${X.tone.label}</span>
+<p class="lead">${esc(L(`During ${PLm.name}'s period, ${PLm.gist}. In your chart it plays out mostly in ${D.AREA[hmd]}. ${D.TONE_P[X.tone.cls]}`, `${PLm.name} की दशा में ${PLm.gist}। आपकी कुंडली में इसका असर ज़्यादातर ${D.AREA[hmd]} में दिखता है। ${D.TONE_P[X.tone.cls]}`))}</p>
+<div class="dw"><div class="do"><b>${L("Make the most of it", "इसका पूरा लाभ लें")}</b><ul>${X.dos.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div><div class="wt"><b>${L("Watch for", "इनसे सावधान")}</b><ul>${X.watch.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></div>
+<details class="why"><summary>${L("The astrology behind this period", "इस दशा के पीछे का ज्योतिष")}</summary>${X.paras.map(p => `<p>${esc(p)}</p>`).join("")}<p class="basis">${L("Based on", "आधार")}: ${esc(X.basis)}</p></details>` + `<h3 style="font-size:28px;margin-top:22px">${L("Sub-periods", "अंतर्दशाएं")} <span class="h3h">अंतर्दशा</span></h3><div class="ads adscroll" id="ads" data-lenis-prevent>` + adHTML + "</div>";
+  const box = $("ads"), curAd = box.querySelector(".ad.cur");
+  if (curAd) requestAnimationFrame(() => { box.style.scrollBehavior = "auto"; box.scrollTop = curAd.offsetTop - box.offsetTop - (box.clientHeight - curAd.offsetHeight) / 2; box.style.scrollBehavior = ""; });
   revealArt();
   const T = J.positions(now, R.c[1], R.c[2]);
-  const lf = k => PN[k][lang === "hi" ? 3 : 2] + (["Mars","Mercury","Jupiter","Venus","Saturn"].includes(k) && T[k].speed < 0 ? "*" : "");
-  const tt = layout(R.lag, k => k === "Lagna" ? R.lag : Math.floor(T[k].lon / 30), k => k === "Lagna" ? (lang === "hi" ? "ल" : "Asc") : lf(k));
+  const lf = k => PN[k][hiOn() ? 3 : 2] + (["Mars","Mercury","Jupiter","Venus","Saturn"].includes(k) && T[k].speed < 0 ? "*" : "");
+  const tt = layout(R.lag, k => k === "Lagna" ? R.lag : Math.floor(T[k].lon / 30), k => k === "Lagna" ? (hiOn() ? "ल" : "Asc") : lf(k));
   $("c-tr").innerHTML = chartSVG(tt);
-  $("tr-sub").textContent = `Planets as they stand on ${fmtDate(now)}, placed in your houses from your ${SIGN[R.lag]} Lagna. * means retrograde.`;
+  $("tr-sub").textContent = L(`Planets as they stand on ${fmtDate(now)}, placed in your houses from your ${SIGN[R.lag]} Lagna. * means retrograde.`, `${fmtDate(now)} को ग्रहों की स्थिति, आपके ${SIGN[R.lag]} लग्न से भावों में। * का मतलब वक्री।`);
   const mx = Math.max(...A.sav), hs = [...Array(12).keys()].map(i => ({h: i + 1, s: (R.lag + i) % 12, v: A.sav[(R.lag + i) % 12]}));
-  $("sav").innerHTML = `<div class="savg" role="img" aria-label="Ashtakavarga points by house">${hs.map(x => `<div class="${x.v >= 30 ? "hiv" : x.v <= 24 ? "lov" : ""}"><span>${x.v}</span><i style="height:${(x.v / mx * 78).toFixed(0)}%"></i><small>${x.h}</small></div>`).join("")}</div><p class="small" style="margin:0">Houses 1 to 12 from your Lagna. Green is strong, red needs support.</p>`;
-  const srt = hs.slice().sort((a, b) => b.v - a.v), s12 = hs[11].v, s11 = hs[10].v;
-  $("sav-notes").innerHTML = `<ul><li>Strongest: your ${ORD(srt[0].h)} house of ${KD.HT[srt[0].h]} (${srt[0].v}) and ${ORD(srt[1].h)} house of ${KD.HS[srt[1].h]} (${srt[1].v}). These areas tend to flourish with less effort.</li>
-<li>Needs support: your ${ORD(srt[11].h)} house of ${KD.HS[srt[11].h]} (${srt[11].v}) and ${ORD(srt[10].h)} house of ${KD.HS[srt[10].h]} (${srt[10].v}). Results here come through patience and conscious work.</li>
-<li>${s11 > s12 ? `Your 11th house (${s11}) beats your 12th (${s12}): tradition reads this as earning more than you spend.` : `Your 12th house (${s12}) is close to or above your 11th (${s11}), so saving takes discipline.`} ${hs[0].v >= 25 ? `Your Lagna has ${hs[0].v} points, a sign of good vitality.` : `Your Lagna has ${hs[0].v} points, so health and confidence need care.`}</li></ul>`;
-  $("bav").innerHTML = `<thead><tr><th>Planet</th>${hs.map(x => `<th>${x.h}</th>`).join("")}<th>Total</th></tr></thead><tbody>` + SEVEN.map(k => `<tr><td>${pname(k)}</td>${hs.map(x => { const v = A.bav[k][x.s]; return `<td${v >= 5 ? ' style="font-weight:600"' : ""}>${v}</td>`; }).join("")}<td>${A.bav[k].reduce((a, b) => a + b, 0)}</td></tr>`).join("") + `<tr><td><b>Total</b></td>${hs.map(x => `<td><b>${x.v}</b></td>`).join("")}<td><b>337</b></td></tr></tbody>`;
+  $("sav").innerHTML = `<div class="savg" role="img" aria-label="${L("Ashtakavarga points by house", "भाव के अनुसार अष्टकवर्ग अंक")}">${hs.map(x => `<div class="${x.v >= 30 ? "hiv" : x.v <= 24 ? "lov" : ""}"><span>${x.v}</span><i style="height:${(x.v / mx * 78).toFixed(0)}%"></i><small>${x.h}</small></div>`).join("")}</div><p class="small" style="margin:0">${L("Houses 1 to 12 from your Lagna. Green is strong, red needs support.", "आपके लग्न से भाव 1 से 12। हरा मज़बूत है, लाल को सहारा चाहिए।")}</p>`;
+  const srt = hs.slice().sort((a, b) => b.v - a.v), s12 = hs[11].v, s11 = hs[10].v, a = srt[0], b = srt[1], y = srt[11], z = srt[10];
+  $("sav-notes").innerHTML = `<ul><li>${L(`Strongest: your ${ORD(a.h)} house of ${D.HT[a.h]} (${a.v}) and ${ORD(b.h)} house of ${D.HS[b.h]} (${b.v}). These areas tend to flourish with less effort.`, `सबसे मज़बूत: आपका ${OV(a.h)} भाव, ${D.HT[a.h]} (${a.v}), और ${OV(b.h)} भाव, ${D.HS[b.h]} (${b.v})। ये क्षेत्र कम मेहनत में फलते-फूलते हैं।`)}</li>
+<li>${L(`Needs support: your ${ORD(y.h)} house of ${D.HS[y.h]} (${y.v}) and ${ORD(z.h)} house of ${D.HS[z.h]} (${z.v}). Results here come through patience and conscious work.`, `सहारा चाहिए: आपका ${OV(y.h)} भाव, ${D.HS[y.h]} (${y.v}), और ${OV(z.h)} भाव, ${D.HS[z.h]} (${z.v})। यहां नतीजे धैर्य और सोच-समझकर की गई मेहनत से आते हैं।`)}</li>
+<li>${s11 > s12 ? L(`Your 11th house (${s11}) beats your 12th (${s12}): tradition reads this as earning more than you spend.`, `आपका ग्यारहवां भाव (${s11}) बारहवें (${s12}) से आगे है: परंपरा इसे खर्च से ज़्यादा कमाई मानती है।`) : L(`Your 12th house (${s12}) is close to or above your 11th (${s11}), so saving takes discipline.`, `आपका बारहवां भाव (${s12}) ग्यारहवें (${s11}) के बराबर या उससे ऊपर है, इसलिए बचत में अनुशासन चाहिए।`)} ${hs[0].v >= 25 ? L(`Your Lagna has ${hs[0].v} points, a sign of good vitality.`, `आपके लग्न को ${hs[0].v} अंक मिले हैं, जो अच्छी जीवन-शक्ति का संकेत है।`) : L(`Your Lagna has ${hs[0].v} points, so health and confidence need care.`, `आपके लग्न को ${hs[0].v} अंक मिले हैं, इसलिए सेहत और आत्मविश्वास का ध्यान रखें।`)}</li></ul>`;
+  $("bav").innerHTML = `<thead><tr><th>${L("Planet", "ग्रह")}</th>${hs.map(x => `<th>${x.h}</th>`).join("")}<th>${L("Total", "कुल")}</th></tr></thead><tbody>` + SEVEN.map(k => `<tr><td>${pname(k)}</td>${hs.map(x => { const v = A.bav[k][x.s]; return `<td${v >= 5 ? ' style="font-weight:600"' : ""}>${v}</td>`; }).join("")}<td>${A.bav[k].reduce((p, q) => p + q, 0)}</td></tr>`).join("") + `<tr><td><b>${L("Total", "कुल")}</b></td>${hs.map(x => `<td><b>${x.v}</b></td>`).join("")}<td><b>337</b></td></tr></tbody>`;
 }
 
 function shareLink(inp) {
@@ -441,23 +502,31 @@ function shareLink(inp) {
 
 let mInp = null;
 function renderMilan() {
-  if (!res || !mInp) { $("milan").innerHTML = `<div class="score"><div class="dial">?<small>/36</small></div><p>Add the other person's birth details to see the score, koota by koota.</p></div>`; return; }
+  if (!res || !mInp) { $("milan").innerHTML = `<div class="score"><div class="dial">?<small>/36</small></div><p>${L("Add the other person's birth details to see the score, koota by koota.", "दूसरे व्यक्ति का जन्म विवरण भरें, फिर हर कूट का स्कोर देखें।")}</p></div>`; return; }
   let other;
-  try { other = compute(mInp, 0); } catch (e) { $("milan").textContent = "Could not calculate the second chart."; return; }
+  try { other = compute(mInp, 0); } catch (e) { $("milan").textContent = L("Could not calculate the second chart.", "दूसरी कुंडली नहीं बन सकी।"); return; }
   const meBoy = $("m-role").value === "boy", boy = meBoy ? res : other, girl = meBoy ? other : res;
   const M = milan(boy.pos.Moon.lon, girl.pos.Moon.lon), t = M.total;
-  const verdict = t < 18 ? "Below 18: traditionally not recommended." : t < 25 ? "18–24: an average match, acceptable to many families." : t < 33 ? "25–32: a good match." : "33 or more: an excellent match.";
-  const man = R => { const h1 = R.r.Mars.house, h2 = hFrom(R.r.Mars.s, R.moonS), MH = [1, 2, 4, 7, 8, 12]; return MH.includes(h1) ? "manglik (from Lagna)" : MH.includes(h2) ? "manglik from the Moon only" : "not manglik"; };
+  const verdict = t < 18 ? L("Below 18: traditionally not recommended.", "18 से कम: परंपरा के अनुसार सलाह नहीं दी जाती।") : t < 25 ? L("18–24: an average match, acceptable to many families.", "18–24: औसत मिलान, जिसे कई परिवार स्वीकार करते हैं।") : t < 33 ? L("25–32: a good match.", "25–32: अच्छा मिलान।") : L("33 or more: an excellent match.", "33 या ज़्यादा: बहुत अच्छा मिलान।");
+  const man = R => { const h1 = R.r.Mars.house, h2 = hFrom(R.r.Mars.s, R.moonS), MH = [1, 2, 4, 7, 8, 12]; return MH.includes(h1) ? L("manglik (from Lagna)", "मांगलिक (लग्न से)") : MH.includes(h2) ? L("manglik from the Moon only", "सिर्फ़ चंद्र से मांगलिक") : L("not manglik", "मांगलिक नहीं"); };
   const nadiZero = M.k[7][3] === 0, bhZero = M.k[6][3] === 0;
-  $("milan").innerHTML = `<div class="score"><div class="dial">${t}<small>/36</small></div><div><b>${esc(boy.inp.name || "Groom")} & ${esc(girl.inp.name || "Bride")}</b><p style="margin:4px 0">${verdict}${nadiZero ? " Nadi dosha is present, which many pundits treat as serious unless cancelled." : ""}${bhZero ? " Bhakoot dosha is present." : ""}</p>
-<p class="small" style="margin:0">Mangal: groom ${man(boy)}, bride ${man(girl)}. Pundits usually accept a match when both or neither are manglik.</p></div></div>
-<div class="scroll"><table><thead><tr><th>Koota</th><th>Groom / Bride</th><th>Score</th><th>What it checks</th></tr></thead><tbody>` +
-    M.k.map(x => `<tr><td>${x[0]}<span class="hi">${x[1]}</span></td><td>${esc(x[4])}</td><td class="n">${x[3]} / ${x[2]}<div class="bar"><i style="width:${x[3] / x[2] * 100}%"></i></div></td><td>${x[5]}</td></tr>`).join("") + `</tbody></table></div>`;
+  $("milan").innerHTML = `<div class="score"><div class="dial">${t}<small>/36</small></div><div><b>${esc(boy.inp.name || L("Groom", "वर"))} & ${esc(girl.inp.name || L("Bride", "वधू"))}</b><p style="margin:4px 0">${verdict}${nadiZero ? L(" Nadi dosha is present, which many pundits treat as serious unless cancelled.", " नाड़ी दोष है, जिसे कई पंडित भंग न होने पर गंभीर मानते हैं।") : ""}${bhZero ? L(" Bhakoot dosha is present.", " भकूट दोष है।") : ""}</p>
+<p class="small" style="margin:0">${L(`Mangal: groom ${man(boy)}, bride ${man(girl)}. Pundits usually accept a match when both or neither are manglik.`, `मंगल: वर ${man(boy)}, वधू ${man(girl)}। जब दोनों मांगलिक हों या दोनों न हों, तो पंडित आमतौर पर मिलान स्वीकार करते हैं।`)}</p></div></div>
+<div class="scroll"><table><thead><tr><th>${L("Koota", "कूट")}</th><th>${L("Groom / Bride", "वर / वधू")}</th><th>${L("Score", "अंक")}</th><th>${L("What it checks", "क्या देखता है")}</th></tr></thead><tbody>` +
+    M.k.map(x => `<tr><td>${hiOn() ? x[1] : `${x[0]}<span class="hi">${x[1]}</span>`}</td><td>${esc(x[4])}</td><td class="n">${x[3]} / ${x[2]}<div class="bar"><i style="width:${x[3] / x[2] * 100}%"></i></div></td><td>${x[5]}</td></tr>`).join("") + `</tbody></table></div>`;
 }
+function openMilan() {
+  if (chartSel !== "D9") openChart("D9", false);
+  const d = $("milan-dlg"); if (!d.open) { d.showModal(); const ln = Story.lenis(); if (ln) ln.stop(); }
+}
+$("milan-dlg").addEventListener("close", () => { const ln = Story.lenis(); if (ln) ln.start(); });
+$("milan-x").addEventListener("click", () => $("milan-dlg").close());
+$("milan-dlg").addEventListener("click", e => { if (e.target === $("milan-dlg")) $("milan-dlg").close(); });
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-milan]"); if (b) { e.preventDefault(); if (b.tagName === "A") Story.goTo($("charts")); setTimeout(openMilan, b.tagName === "A" ? 700 : 0); } });
 
 function run(inp, off) {
   try { res = compute(inp, off); render(); }
-  catch (e) { $("r-sub").textContent = "Could not calculate this chart: " + e.message; console.error(e); }
+  catch (e) { $("r-sub").textContent = L("Could not calculate this chart: ", "यह कुंडली नहीं बन सकी: ") + e.message; console.error(e); }
 }
 const readForm = () => ({name: $("in-name").value.trim(), date: $("in-date").value, time: $("in-time").value, city: +$("in-city").value});
 const fillForm = x => { $("in-name").value = x.name || ""; $("in-date").value = x.date; $("in-time").value = x.time; $("in-city").value = x.city; };
@@ -474,35 +543,45 @@ const KEY = "kundali.saved.v1";
 const loadSaved = () => { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { return []; } };
 const storeSaved = a => { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} };
 function drawSaved() {
-  const a = loadSaved();
-  $("saved").innerHTML = a.length ? a.map((x, i) => `<span class="chip"><button type="button" data-open="${i}">${esc(x.name || "Unnamed")} · ${esc(x.date)}</button><button type="button" class="x" data-del="${i}" aria-label="Remove ${esc(x.name)}">✕</button></span>`).join("") : `<span class="small">No saved charts yet. Make one and press Save chart.</span>`;
-  $("m-saved").innerHTML = `<option value="">Choose…</option>` + a.map((x, i) => `<option value="${i}">${esc(x.name || "Unnamed")} · ${esc(x.date)}</option>`).join("");
+  const a = loadSaved(), un = L("Unnamed", "बिना नाम");
+  $("saved").innerHTML = a.length ? a.map((x, i) => `<span class="chip"><button type="button" data-open="${i}">${esc(x.name || un)} · ${esc(x.date)}</button><button type="button" class="x" data-del="${i}" aria-label="${L("Remove", "हटाएं")} ${esc(x.name)}">✕</button></span>`).join("") : `<span class="small">${L("No saved charts yet. Make one and press Save chart.", "अभी कोई कुंडली सहेजी नहीं गई। कुंडली बनाकर ‘कुंडली सहेजें’ दबाएं।")}</span>`;
+  $("m-saved").innerHTML = `<option value="">${L("Choose…", "चुनें…")}</option>` + a.map((x, i) => `<option value="${i}">${esc(x.name || un)} · ${esc(x.date)}</option>`).join("");
 }
 $("saved").addEventListener("click", e => {
   const o = e.target.closest("[data-open]"), d = e.target.closest("[data-del]"), a = loadSaved();
   if (o) { const x = a[+o.dataset.open]; fillForm(x); start(x); Story.goTo(document.body, 0); }
   if (d) { a.splice(+d.dataset.del, 1); storeSaved(a); drawSaved(); }
 });
+const flash = (id, en, hi, backEn, backHi, ms) => { $(id).textContent = L(en, hi); setTimeout(() => { $(id).textContent = L(backEn, backHi); }, ms); };
 $("b-save").addEventListener("click", () => {
   if (!res) return;
   const a = loadSaved().filter(x => !(x.name === base.name && x.date === base.date && x.time === base.time));
   a.unshift(base); storeSaved(a.slice(0, 40)); drawSaved();
-  $("b-save").textContent = "Saved ✓"; setTimeout(() => { $("b-save").textContent = "Save chart"; }, 1600);
+  flash("b-save", "Saved ✓", "सहेजी गई ✓", "Save chart", "कुंडली सहेजें", 1600);
 });
 $("b-link").addEventListener("click", async () => {
   if (!res) return;
-  try { await navigator.clipboard.writeText(shareLink(base)); $("b-link").textContent = "Link copied ✓"; }
-  catch (e) { $("b-link").textContent = "Copy failed"; }
-  setTimeout(() => { $("b-link").textContent = "Copy link"; }, 1800);
+  try { await navigator.clipboard.writeText(shareLink(base)); flash("b-link", "Link copied ✓", "लिंक कॉपी हुआ ✓", "Copy link", "लिंक कॉपी करें", 1800); }
+  catch (e) { flash("b-link", "Copy failed", "कॉपी नहीं हुआ", "Copy link", "लिंक कॉपी करें", 1800); }
 });
 $("b-pdf").addEventListener("click", () => window.print());
 $("f").addEventListener("submit", e => { e.preventDefault(); const x = readForm(); if (!x.date || !x.time) return; start(x); try { localStorage.setItem("kundali.last", JSON.stringify(x)); } catch (err) {} history.replaceState(null, "", location.pathname); Story.goTo($("summary")); });
 $("mf").addEventListener("submit", e => { e.preventDefault(); mInp = {name: $("m-name").value.trim(), date: $("m-date").value, time: $("m-time").value, city: +$("m-city").value}; renderMilan(); });
 $("m-saved").addEventListener("change", () => { const x = loadSaved()[+$("m-saved").value]; if (!x) return; $("m-name").value = x.name || ""; $("m-date").value = x.date; $("m-time").value = x.time; $("m-city").value = x.city; mInp = x; renderMilan(); });
 $("m-role").addEventListener("change", renderMilan);
+
+/* Language: swap display tables, static text and every generated reading. */
+function applyStatic() {
+  document.querySelectorAll("[data-hi]").forEach(el => { if (el.dataset.en == null) el.dataset.en = el.innerHTML; el.innerHTML = hiOn() ? el.dataset.hi : el.dataset.en; });
+}
 function setLang(l) {
-  lang = l; try { localStorage.setItem("kundali.lang", l); } catch (e) {}
-  $("lang-en").setAttribute("aria-pressed", l === "en"); $("lang-hi").setAttribute("aria-pressed", l === "hi");
+  LANG = l === "hi" ? "hi" : "en"; try { localStorage.setItem("kundali.lang", LANG); } catch (e) {}
+  const hi = hiOn();
+  SIGN.splice(0, 12, ...(hi ? SIGN_HI : SIGN_RO)); NAK.splice(0, 27, ...(hi ? NAK_HI : NAK_RO)); MON.splice(0, 12, ...(hi ? MON_HI : MON_EN));
+  document.documentElement.lang = LANG;
+  document.title = hi ? "जन्म कुंडली: हिंदी और अंग्रेज़ी में मुफ़्त वैदिक कुंडली" : "Janam Kundali: free Vedic birth chart in English and Hindi";
+  $("lang-en").setAttribute("aria-pressed", !hi); $("lang-hi").setAttribute("aria-pressed", hi);
+  applyStatic(); fillCities(); drawSaved();
   if (res) render();
 }
 $("lang-en").addEventListener("click", () => setLang("en"));
@@ -511,43 +590,43 @@ $("lang-hi").addEventListener("click", () => setLang("hi"));
 async function png() {
   if (!res) return;
   const R = res;
-  try { await Promise.all(["400 40px 'Rozha One'", "600 24px Hind", "400 20px Hind"].map(f => document.fonts.load(f, "अआ Aa"))); } catch (e) {}
+  try { await Promise.all(["400 40px 'Tiro Devanagari Hindi'", "600 24px Hind", "400 20px Hind"].map(f => document.fonts.load(f, "अआ Aa"))); } catch (e) {}
   const Wd = 1200, Ht = 1500, cv = document.createElement("canvas"); cv.width = Wd; cv.height = Ht;
-  const g = cv.getContext("2d"), red = "#b81d13", ink = "#2a1410", soft = "#7a5a4f", gold = "#e8a400";
-  g.fillStyle = "#ffffff"; g.fillRect(0, 0, Wd, Ht);
-  g.fillStyle = red; g.fillRect(0, 0, Wd, 190); g.fillStyle = gold; g.fillRect(0, 190, Wd, 10);
-  g.fillStyle = "#fff7ea"; g.font = "400 56px 'Rozha One', serif"; g.fillText("Janam Kundali · जन्म कुंडली", 60, 88);
-  g.font = "500 30px Hind, sans-serif"; g.fillStyle = "#ffd77a";
-  g.fillText(`${R.inp.name || "Kundali"} · ${fmtDate(R.birth)}, ${fmtTime(R.birth)} IST · ${R.c[0]}`, 60, 148);
+  const g = cv.getContext("2d"), red = "#c62f1d", ink = "#2b1714", soft = "#72554d", disp = "'Tiro Devanagari Hindi', serif";
+  g.fillStyle = "#fff8f3"; g.fillRect(0, 0, Wd, Ht);
+  g.fillStyle = "#fde7df"; g.fillRect(0, 0, Wd, 200);
+  g.fillStyle = ink; g.font = `400 56px ${disp}`; g.fillText(L("Janam Kundali · जन्म कुंडली", "जन्म कुंडली"), 60, 92);
+  g.font = "500 30px Hind, sans-serif"; g.fillStyle = soft;
+  g.fillText(`${R.inp.name || L("Kundali", "कुंडली")} · ${fmtDate(R.birth)}, ${fmtTime(R.birth)} · ${cityName(R.c)}`, 60, 150);
   const drawChart = (x0, y0, S, texts, title) => {
-    g.fillStyle = "#fff8ec"; g.fillRect(x0, y0, S, S);
-    g.fillStyle = "#fdf0cf"; g.beginPath(); g.moveTo(x0 + S / 2, y0); g.lineTo(x0 + S * .75, y0 + S * .25); g.lineTo(x0 + S / 2, y0 + S / 2); g.lineTo(x0 + S * .25, y0 + S * .25); g.closePath(); g.fill();
+    g.fillStyle = "#ffffff"; g.fillRect(x0, y0, S, S);
+    g.fillStyle = "#fde7df"; g.beginPath(); g.moveTo(x0 + S / 2, y0); g.lineTo(x0 + S * .75, y0 + S * .25); g.lineTo(x0 + S / 2, y0 + S / 2); g.lineTo(x0 + S * .25, y0 + S * .25); g.closePath(); g.fill();
     g.strokeStyle = red; g.lineWidth = 3; g.strokeRect(x0, y0, S, S); g.lineWidth = 2;
     LINES.forEach(l => { g.beginPath(); g.moveTo(x0 + l[0] * S, y0 + l[1] * S); g.lineTo(x0 + l[2] * S, y0 + l[3] * S); g.stroke(); });
     g.textAlign = "center"; g.textBaseline = "middle";
     texts.forEach(t => { g.fillStyle = t.num ? soft : ink; g.font = t.num ? "400 19px Hind, sans-serif" : "600 26px Hind, sans-serif"; g.fillText(t.t, x0 + t.x * S, y0 + t.y * S); });
-    g.textAlign = "left"; g.textBaseline = "alphabetic"; g.fillStyle = ink; g.font = "400 32px 'Rozha One', serif"; g.fillText(title, x0, y0 - 18);
+    g.textAlign = "left"; g.textBaseline = "alphabetic"; g.fillStyle = ink; g.font = `400 32px ${disp}`; g.fillText(title, x0, y0 - 18);
   };
   const cc = D.CHARTS.find(c => c.id === (chartSel === "D1" ? "D9" : chartSel)) || D.CHARTS[1];
-  drawChart(60, 280, 520, chartTexts(R, "D1"), "Lagna (D1) · लग्न");
-  drawChart(620, 280, 520, chartTexts(R, cc.id), `${cc.en.replace(/ \(.*\)/, "")} · ${cc.hi}`);
-  let y = 870; g.fillStyle = ink; g.font = "400 32px 'Rozha One', serif"; g.fillText("Planets · ग्रह", 60, y);
+  drawChart(60, 280, 520, chartTexts(R, "D1"), L("Lagna (D1) · लग्न", "लग्न कुंडली"));
+  drawChart(620, 280, 520, chartTexts(R, cc.id), hiOn() ? cc.hi : `${cc.en.replace(/ \(.*\)/, "")} · ${cc.hi}`);
+  let y = 870; g.fillStyle = ink; g.font = `400 32px ${disp}`; g.fillText(L("Planets · ग्रह", "ग्रह"), 60, y);
   y += 20; const cols = [60, 300, 520, 680, 780];
-  g.font = "600 20px Hind, sans-serif"; g.fillStyle = soft; ["Planet", "Sign", "Degree", "House", "Nakshatra"].forEach((h, i) => g.fillText(h, cols[i], y + 24));
+  g.font = "600 20px Hind, sans-serif"; g.fillStyle = soft; [L("Planet", "ग्रह"), L("Sign", "राशि"), L("Degree", "अंश"), L("House", "भाव"), L("Nakshatra", "नक्षत्र")].forEach((h, i) => g.fillText(h, cols[i], y + 24));
   y += 34;
   R.rows.forEach(x => {
     y += 36; g.fillStyle = ink; g.font = "400 21px Hind, sans-serif";
-    g.fillText(`${PN[x.k][0]} ${PN[x.k][1]}${x.retro ? " (R)" : ""}`, cols[0], y);
-    g.fillText(`${SIGN[x.s]} ${SIGN_HI[x.s]}`, cols[1], y); g.fillText(deg(x.l), cols[2], y); g.fillText(String(x.house), cols[3], y);
+    g.fillText(hiOn() ? `${PN[x.k][1]}${x.retro ? " (व)" : ""}` : `${PN[x.k][0]} ${PN[x.k][1]}${x.retro ? " (R)" : ""}`, cols[0], y);
+    g.fillText(hiOn() ? SIGN_HI[x.s] : `${SIGN_RO[x.s]} ${SIGN_HI[x.s]}`, cols[1], y); g.fillText(deg(x.l), cols[2], y); g.fillText(String(x.house), cols[3], y);
     g.fillText(`${NAK[x.nk]} ${x.pada}`, cols[4], y);
-    g.strokeStyle = "#eadbcc"; g.lineWidth = 1; g.beginPath(); g.moveTo(60, y + 12); g.lineTo(1140, y + 12); g.stroke();
+    g.strokeStyle = "#ecdcd3"; g.lineWidth = 1; g.beginPath(); g.moveTo(60, y + 12); g.lineTo(1140, y + 12); g.stroke();
   });
-  y += 64; g.fillStyle = ink; g.font = "400 30px 'Rozha One', serif";
-  g.fillText(`Rashi ${SIGN[R.moonS]} · Nakshatra ${NAK[R.r.Moon.nk]} · Dasha ${PN[R.md.lord][0]}–${PN[R.ad.lord][0]} to ${fmtMon(R.ad.end)}`, 60, y);
-  const ak = D.AKSHAR[R.r.Moon.nk], pi = (R.r.Moon.pada - 1) * 2;
+  y += 64; g.fillStyle = ink; g.font = `400 30px ${disp}`;
+  g.fillText(L(`Rashi ${SIGN[R.moonS]} · Nakshatra ${NAK[R.r.Moon.nk]} · Dasha ${nm(R.md.lord)}–${nm(R.ad.lord)} to ${fmtMon(R.ad.end)}`, `राशि ${SIGN[R.moonS]} · नक्षत्र ${NAK[R.r.Moon.nk]} · दशा ${nm(R.md.lord)}–${nm(R.ad.lord)}, ${fmtMon(R.ad.end)} तक`), 60, y);
+  const ak = D.AKSHAR[R.r.Moon.nk], pi = (R.r.Moon.pada - 1) * 2, tt = R.pc.tithi % 15 === 14 ? (R.pc.paksha ? 15 : 14) : R.pc.tithi % 15;
   y += 46; g.font = "400 24px Hind, sans-serif"; g.fillStyle = ink;
-  g.fillText(`Name letter · नामाक्षर: ${ak[pi]} · ${ak[pi + 1]}    Tithi: ${D.TITHI[R.pc.tithi % 15 === 14 ? (R.pc.paksha ? 15 : 14) : R.pc.tithi % 15][0]} (${R.pc.paksha ? "Krishna" : "Shukla"})    Vaar: ${D.VAAR[R.pc.vaar][0]}`, 60, y);
-  g.fillStyle = soft; g.font = "400 18px Hind, sans-serif"; g.fillText("Lahiri ayanamsa · whole-sign houses · mean Rahu · " + location.host + location.pathname, 60, Ht - 30);
+  g.fillText(L(`Name letter · नामाक्षर: ${ak[pi]} · ${ak[pi + 1]}    Tithi: ${KD.TITHI[tt][0]} (${R.pc.paksha ? "Krishna" : "Shukla"})    Vaar: ${KD.VAAR[R.pc.vaar][0]}`, `नामाक्षर: ${ak[pi + 1]}    तिथि: ${KD.TITHI[tt][1]} (${R.pc.paksha ? "कृष्ण" : "शुक्ल"})    वार: ${KD.VAAR[R.pc.vaar][1]}`), 60, y);
+  g.fillStyle = soft; g.font = "400 18px Hind, sans-serif"; g.fillText(L("Lahiri ayanamsa · whole-sign houses · mean Rahu · ", "लाहिड़ी अयनांश · ") + location.host + location.pathname, 60, Ht - 30);
   cv.toBlob(b => {
     const a = document.createElement("a"); a.href = URL.createObjectURL(b);
     a.download = `kundali-${(R.inp.name || "chart").replace(/[^\wऀ-ॿ-]+/g, "-")}.png`;
@@ -555,8 +634,8 @@ async function png() {
   }, "image/png");
 }
 $("b-png").addEventListener("click", png);
-const navLinks = [...document.querySelectorAll(".links a")];
-const spy = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) navLinks.forEach(a => { const on = a.getAttribute("href") === "#" + e.target.id; a.setAttribute("aria-current", on); if (on) a.parentElement.scrollLeft = a.offsetLeft - 24; }); }), {rootMargin: "-45% 0px -50% 0px"});
+const navLinks = [...document.querySelectorAll(".links a:not([data-milan])")];
+const spy = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) navLinks.forEach(a => { const on = a.getAttribute("href") === "#" + e.target.id; a.setAttribute("aria-current", on); if (on) { const p = a.parentElement; if (p.scrollWidth > p.clientWidth + 2) p.scrollLeft = a.offsetLeft - p.offsetLeft - (p.clientWidth - a.offsetWidth) / 2; } }); }), {rootMargin: "-45% 0px -50% 0px"});
 navLinks.forEach(a => { const t = document.querySelector(a.getAttribute("href")); if (t) spy.observe(t); });
 document.addEventListener("click", e => { const m = document.querySelector(".more[open]"); if (m && !m.contains(e.target)) m.open = false; });
 
@@ -568,6 +647,6 @@ function fromHash() {
 }
 let first = fromHash() || {name: "Sample", date: "1995-08-15", time: "10:30", city: CITIES.findIndex(c => c[0] === "Delhi")};
 if (!location.hash) { try { const l = JSON.parse(localStorage.getItem("kundali.last") || "null"); if (l && l.date) first = l; } catch (e) {} }
-fillForm(first); drawSaved(); setLang(lang); start(first);
+fillForm(first); drawSaved(); setLang(LANG); start(first);
 window.addEventListener("hashchange", () => { const h = fromHash(); if (h) { fillForm(h); start(h); } });
 }

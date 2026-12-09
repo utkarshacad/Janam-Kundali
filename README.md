@@ -1,6 +1,6 @@
 # Janam Kundali · जन्म कुंडली
 
-A free Vedic birth chart maker that runs entirely in the browser, in English and Hindi.
+A free Vedic birth chart maker that runs entirely in the browser. The हिं button switches every word on the page, including all readings and predictions, to Hindi.
 
 Enter a name, date and time of birth (IST) and an Indian city to get:
 
@@ -15,7 +15,7 @@ Enter a name, date and time of birth (IST) and an Indian city to get:
 - Birth Panchang: vaar (from sunrise), paksha, tithi, nakshatra, yoga, karana
 - Name letter (naam akshar) from the nakshatra pada
 - Gemstone suggestions for the Lagna, 5th and 9th lords
-- Kundali Milan: Ashtakoot Gun Milan out of 36 with Nadi, Bhakoot and Mangal checks
+- Kundali Milan: Ashtakoot Gun Milan out of 36 with Nadi, Bhakoot and Mangal checks, opened from the marriage (D9) chart
 - Birth-time slider (±90 minutes) to see what changes if the time is uncertain
 - PNG download, Print / Save as PDF, WhatsApp share and copyable links that reopen a chart
 - Saved charts kept in the browser
