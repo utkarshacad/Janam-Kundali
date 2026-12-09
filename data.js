@@ -66,3 +66,20 @@ var KD = {
     shakata: ["Shakata", "शकट", "The Moon in the 6th, 8th or 12th from Jupiter. Fortune that rises and falls like a cart wheel. Cancelled if the Moon is in a kendra from the Lagna."]
   }
 };
+KD.HOUSE = ["", "self, body and personality", "wealth, family and speech", "siblings, courage and effort", "home, mother, property and inner happiness", "children, intellect and past merit", "enemies, illness, debts and service", "spouse and partnerships", "longevity, sudden events and hidden matters", "luck, father, teachers and dharma", "career, status and actions", "gains, income and wishes fulfilled", "expenses, losses, foreign lands and liberation"];
+KD.READ = {
+  D9: {h: [7], k: ["Venus", "Jupiter"], focus: "marriage, the spouse and dharma", kn: "Shukra signifies the wife and Guru the husband"},
+  D3: {h: [3], k: ["Mars"], focus: "siblings, courage and initiative", kn: "Mangal signifies brothers and courage"},
+  D4: {h: [4], k: ["Moon", "Mars"], focus: "home, land and property", kn: "Mangal signifies land and Chandra the home"},
+  D7: {h: [5], k: ["Jupiter"], focus: "children", kn: "Guru signifies children"},
+  D10: {h: [10], k: ["Sun", "Saturn", "Mercury", "Jupiter"], focus: "career and status", kn: "Surya signifies authority, Shani work, Budh business and Guru advisory roles"},
+  D12: {h: [9, 4], k: ["Sun", "Moon"], focus: "the father (9th house, Surya) and the mother (4th house, Chandra)", kn: "Surya signifies the father and Chandra the mother"},
+  D16: {h: [4], k: ["Venus"], focus: "vehicles, comforts and happiness", kn: "Shukra signifies vehicles and luxuries"},
+  D20: {h: [9, 5], k: ["Jupiter"], focus: "spiritual practice and devotion", kn: "Guru signifies wisdom and worship"},
+  D24: {h: [4, 5], k: ["Mercury", "Jupiter"], focus: "education and learning", kn: "Budh signifies learning and Guru higher knowledge"},
+  D27: {h: [1], k: ["Moon"], focus: "overall strengths and weaknesses", kn: "Chandra signifies the mind"},
+  D30: {h: [6, 8], k: ["Mars", "Saturn"], focus: "illness, accidents and misfortunes", kn: "Mangal and Shani are the main sources of trouble here, so they are better weak in their effects"},
+  D40: {h: [4], k: ["Moon"], focus: "the mother's lineage", kn: "Chandra signifies the mother"},
+  D45: {h: [9], k: ["Sun"], focus: "character and the father's lineage", kn: "Surya signifies the father"},
+  D60: {h: [1], k: [], focus: "past-life karma and the overall quality of the chart", kn: ""}
+};

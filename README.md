@@ -10,7 +10,7 @@ Enter a name, date and time of birth (IST) and an Indian city to get:
 - Kaal Sarp, Mangal dosha and Sade Sati checks
 - Rudraksha suggestions by Lagna lord, running mahadasha and Moon-sign lord
 - A birth-time check showing the window in which the Lagna stays the same
-- Chandra kundali (Moon chart) and all 16 Shodashvarga divisional charts (D2 to D60), with what each one shows
+- Chandra kundali (Moon chart) and all 16 Shodashvarga divisional charts (D2 to D60), with what each one shows, one-tap tabs and a written reading for each (Lagna lord, key houses, significators, strong, weak and vargottama planets)
 - 27 classical yogas checked, each explained (Gaja Kesari, Panch Mahapurusha, Raj, Dhana, Vipreet, Neecha Bhanga and more)
 - Birth Panchang: vaar (from sunrise), paksha, tithi, nakshatra, yoga, karana
 - Name letter (naam akshar) from the nakshatra pada

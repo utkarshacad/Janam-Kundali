@@ -193,6 +193,74 @@ function chartTexts(R, id) {
   return layout(J.varga(R.pos.Lagna.lon, n), k => J.varga(R.pos[k].lon, n), lf);
 }
 
+
+const BENEF = ["Jupiter","Venus","Mercury","Moon"], MALEF = ["Sun","Mars","Saturn","Rahu","Ketu"];
+function dignity(k, s) {
+  if (!(k in EXALT)) return "";
+  if (s === EXALT[k]) return "exalted";
+  if (s === (EXALT[k] + 6) % 12) return "debilitated";
+  if (OWN[k].includes(s)) return "own sign";
+  const L = LORD[s];
+  return L === k ? "own sign" : D.FRIEND[k].f.includes(L) ? "friend's sign" : D.FRIEND[k].e.includes(L) ? "enemy's sign" : "neutral sign";
+}
+const dPhrase = d => d === "exalted" || d === "debilitated" ? d : d === "own sign" ? "in its own sign" : d ? `in ${d === "enemy's sign" ? "an" : "a"} ${d}` : "";
+function analyze(R, id) {
+  const cc = D.CHARTS.find(c => c.id === id), n = cc.n, out = [];
+  let good = 0, bad = 0;
+  const sOf = k => id === "MOON" ? R.r[k].s : J.varga(R.pos[k].lon, n);
+  const lagS = id === "MOON" ? R.moonS : J.varga(R.pos.Lagna.lon, n);
+  const hOf = k => (sOf(k) - lagS + 12) % 12 + 1;
+  const inH = h => PL.filter(k => k !== "Lagna" && hOf(k) === h);
+  const good6 = h => [1, 4, 5, 7, 9, 10].includes(h), dusth = h => [6, 8, 12].includes(h);
+  const tally = (pos, neg) => { if (pos) good++; if (neg) bad++; };
+  const describe = k => { const s = sOf(k), d = dignity(k, s); return `${pn(k)} is in ${SIGN[s]}, the ${ORD(hOf(k))} house` + (d ? `, ${dPhrase(d)}` : "") + "."; };
+  if (id === "MOON") {
+    out.push(`Your Moon is in ${SIGN[R.moonS]}, ${dPhrase(dignity("Moon", R.moonS))}. Every house below is counted from it, which describes how you feel about each area of life.`);
+    for (let h = 1; h <= 12; h++) { const p = inH(h).filter(k => k !== "Moon"); if (p.length) out.push(`${ORD(h)} from the Moon (${D.HOUSE[h]}): ${p.map(pn).join(", ")}.`); }
+    const ben = BENEF.filter(k => k !== "Moon" && [1, 4, 7, 10, 5, 9].includes(hOf(k))).length, mal = ["Mars","Saturn","Rahu","Ketu"].filter(k => [6, 3, 11].includes(hOf(k))).length;
+    good = ben + mal; bad = BENEF.filter(k => k !== "Moon" && [6, 8, 12].includes(hOf(k))).length + ["Mars","Saturn","Rahu","Ketu"].filter(k => [1, 4, 7, 8].includes(hOf(k))).length;
+    out.push(`Benefics in kendras or trikonas from the Moon and malefics in the 3rd, 6th or 11th are read as a steady, contented mind. Malefics close to the Moon (1st, 4th, 7th, 8th) are read as worry or restlessness.`);
+  } else if (n === 2) {
+    const sunH = SEVEN.filter(k => sOf(k) === 4), moonH = SEVEN.filter(k => sOf(k) === 3);
+    out.push(`In the Hora chart every planet falls in either the Sun's hora (Simha) or the Moon's hora (Karka).`);
+    out.push(`Sun's hora: ${sunH.map(pn).join(", ") || "none"}. These are said to bring money through your own effort, authority and enterprise.`);
+    out.push(`Moon's hora: ${moonH.map(pn).join(", ") || "none"}. These are said to bring money through others, family, saving and steady accumulation.`);
+    out.push(`Tradition prefers Guru, Surya and Mangal in the Sun's hora and Chandra, Shukra and Shani in the Moon's hora.`);
+    good = ["Jupiter","Sun","Mars"].filter(k => sOf(k) === 4).length + ["Moon","Venus","Saturn"].filter(k => sOf(k) === 3).length; bad = 6 - good;
+  } else {
+    const rd = D.READ[id], ll = LORD[lagS], llh = hOf(ll), lld = dignity(ll, sOf(ll));
+    out.push(`This chart is read for ${rd.focus}. Its Lagna is ${SIGN[lagS]}, so its Lagna lord is ${pn(ll)}. ` + describe(ll) + (good6(llh) ? " A Lagna lord in a kendra or trikona is a supportive start." : dusth(llh) ? " A Lagna lord in the 6th, 8th or 12th weakens this area." : ""));
+    tally(good6(llh) || ["exalted", "own sign"].includes(lld), dusth(llh) || lld === "debilitated");
+    rd.h.forEach(h => {
+      if (h === 1) return;
+      const s = (lagS + h - 1) % 12, L = LORD[s], occ = inH(h), Lh = hOf(L), Ld = dignity(L, sOf(L));
+      const ben = occ.filter(k => BENEF.includes(k)), mal = occ.filter(k => MALEF.includes(k));
+      out.push(`The key ${ORD(h)} house (${D.HOUSE[h]}) is ${SIGN[s]}` + (occ.length ? `, holding ${occ.map(pn).join(", ")}` : ", with no planets") + `. Its lord ${pn(L)} sits in the ${ORD(Lh)} house` + (Ld ? `, ${dPhrase(Ld)}` : "") + ".");
+      tally(ben.length > mal.length || good6(Lh) || ["exalted", "own sign"].includes(Ld), (mal.length > ben.length && id !== "D30") || dusth(Lh) || Ld === "debilitated");
+    });
+    if (rd.k.length) { out.push(`Significators: ${rd.kn}.`); rd.k.forEach(k => { out.push(describe(k)); const d = dignity(k, sOf(k)); tally(["exalted", "own sign", "friend's sign"].includes(d) || good6(hOf(k)), d === "debilitated" || d === "enemy's sign" || dusth(hOf(k))); }); }
+  }
+  if (id !== "MOON") {
+    const strong = SEVEN.filter(k => ["exalted", "own sign"].includes(dignity(k, sOf(k)))), weak = SEVEN.filter(k => dignity(k, sOf(k)) === "debilitated");
+    const varg = SEVEN.filter(k => sOf(k) === R.r[k].s);
+    if (strong.length) out.push(`Strong here (exalted or own sign): ${strong.map(pn).join(", ")}.`);
+    if (weak.length) out.push(`Weak here (debilitated): ${weak.map(pn).join(", ")}.`);
+    if (varg.length) out.push(`Vargottama, in the same sign as in D1, which counts as extra strength: ${varg.map(pn).join(", ")}.`);
+  }
+  const ws = Math.max(1, (R.win.end - R.win.start) / 6e4 || 120), every = Math.round(ws / n);
+  const verdict = good > bad + 1 ? "Mostly supportive" : bad > good + 1 ? "Needs care" : "Mixed";
+  return {title: `${cc.en} · ${cc.hi}`, verdict, items: out, note: id === "MOON" ? "The Moon chart barely changes with birth time, so it is reliable even when the time is approximate." : `This chart's Lagna changes about every ${every} minutes${every < 15 ? ", so treat this reading as a rough guide unless the birth time is exact" : ""}.`};
+}
+function renderReading(R) {
+  const A = analyze(R, chartSel);
+  $("reading").innerHTML = `<h3>Reading: ${esc(A.title)}</h3><span class="verdict">${A.verdict}</span><ul>${A.items.map(x => `<li>${esc(x)}</li>`).join("")}</ul><p class="small">${esc(A.note)} This reading applies standard textbook rules; a pundit weighs many more factors.</p>`;
+}
+function openChart(id, scroll) {
+  chartSel = id; try { localStorage.setItem("kundali.chart", id); } catch (e) {}
+  if (res) render();
+  if (scroll) $("c-d2").closest(".chart").scrollIntoView({behavior: "smooth", block: "start"});
+}
+
 function render() {
   const R = res, i = R.inp, r = R.r;
   $("r-title").textContent = i.name || "Kundali";
@@ -211,6 +279,9 @@ function render() {
   const cc = D.CHARTS.find(c => c.id === chartSel) || D.CHARTS[0];
   $("c-about").textContent = cc.about;
   $("c-d2").innerHTML = chartSVG(chartTexts(R, cc.id));
+  $("chips").innerHTML = D.CHARTS.map(c => `<button type="button" role="tab" data-chart="${c.id}" aria-selected="${c.id === cc.id}">${c.id === "MOON" ? "Moon" : c.id}</button>`).join("");
+  const act = $("chips").querySelector('[aria-selected="true"]'); if (act) $("chips").scrollLeft = act.offsetLeft - 40;
+  renderReading(R);
   const w = R.win, mins = Math.min(w.start ? Math.round((R.birth - w.start) / 6e4) : 999, w.end ? Math.round((w.end - R.birth) / 6e4) : 999);
   $("win").innerHTML = `<b>Birth time check:</b> this ${esc(SIGN[R.lag])} Lagna holds from ${w.start ? fmtTime(w.start) : "—"} to ${w.end ? fmtTime(w.end) : "—"}. ` +
     (mins < 15 ? `That is only ${mins} minutes away, so confirm the exact time.` : `The time has a comfortable margin.`) +
@@ -252,10 +323,10 @@ function render() {
   $("dos").innerHTML = [ks ? "<b>Kaal Sarp:</b> yes. All seven planets sit on one side of the Rahu–Ketu axis." : "<b>Kaal Sarp:</b> no. Planets sit on both sides of the Rahu–Ketu axis.", mg,
     R.ss.active ? `<b>Sade Sati:</b> running now (phase ${R.ss.phase} of 3), until about ${fmtMon(R.ss.until)}.` : `<b>Sade Sati:</b> not running. Next begins about ${fmtMon(R.ss.next)}.`].map(x => `<li>${x}</li>`).join("");
   const ws = Math.max(1, (w.end - w.start) / 6e4 || 120);
-  $("t-varga").innerHTML = `<thead><tr><th>Chart</th><th>Shows</th><th>Lagna here</th><th>Changes every</th></tr></thead><tbody>` +
-    [{id: "D1", n: 1, en: "Rashi (D1)", hi: "राशि", about: "The whole life and body. The base for every other chart."}].concat(D.CHARTS.filter(c => c.id !== "MOON")).map(c => {
-      const ls = J.varga(pos.Lagna.lon, c.n), every = Math.round(ws / c.n);
-      return `<tr><td>${esc(c.en)}<span class="hi">${c.hi}</span></td><td>${esc(c.about)}</td><td>${SIGN[ls]}<span class="hi">${SIGN_HI[ls]}</span></td><td class="n">~${every} min</td></tr>`;
+  $("t-varga").innerHTML = `<thead><tr><th>Chart</th><th>Shows</th><th>Lagna here</th><th>Changes every</th><th></th></tr></thead><tbody>` +
+    [{id: "D1", n: 1, en: "Rashi (D1)", hi: "राशि", about: "The whole life and body. The base for every other chart."}].concat(D.CHARTS).map(c => {
+      const ls = c.id === "MOON" ? R.moonS : J.varga(pos.Lagna.lon, c.n), every = Math.round(ws / c.n);
+      return `<tr><td>${esc(c.en)}<span class="hi">${c.hi}</span></td><td>${esc(c.about)}</td><td>${SIGN[ls]}<span class="hi">${SIGN_HI[ls]}</span></td><td class="n">${c.id === "MOON" ? "~2½ days" : `~${every} min`}</td><td>${c.id === "D1" ? "" : `<button type="button" data-open-chart="${c.id}">Open</button>`}</td></tr>`;
     }).join("") + "</tbody>";
   $("print-charts").innerHTML = ["MOON", "D9", "D10", "D7"].map(id => { const c = D.CHARTS.find(x => x.id === id); return `<div class="chart"><h3>${esc(c.en)} · ${c.hi}</h3>${chartSVG(chartTexts(R, id))}</div>`; }).join("");
   const link = shareLink(R.inp);
@@ -295,7 +366,9 @@ function start(inp) { base = inp; offset = 0; $("slider").value = 0; run(inp, 0)
 let raf = 0;
 $("slider").addEventListener("input", () => { offset = +$("slider").value; cancelAnimationFrame(raf); raf = requestAnimationFrame(() => run(base, offset)); });
 $("slider-reset").addEventListener("click", () => { offset = 0; $("slider").value = 0; run(base, 0); });
-$("sel-chart").addEventListener("change", () => { chartSel = $("sel-chart").value; try { localStorage.setItem("kundali.chart", chartSel); } catch (e) {} if (res) render(); });
+$("sel-chart").addEventListener("change", () => openChart($("sel-chart").value, false));
+$("chips").addEventListener("click", e => { const b = e.target.closest("[data-chart]"); if (b) openChart(b.dataset.chart, false); });
+$("t-varga").addEventListener("click", e => { const b = e.target.closest("[data-open-chart]"); if (b) openChart(b.dataset.openChart, true); });
 
 const KEY = "kundali.saved.v1";
 const loadSaved = () => { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { return []; } };
