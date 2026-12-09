@@ -15,7 +15,7 @@ var Story = (function () {
 
   function goTo(el, offset) {
     if (!el) return;
-    if (lenis) lenis.scrollTo(el, {offset: offset == null ? -110 : offset, duration: 1.4});
+    if (lenis) lenis.scrollTo(el, {offset: offset == null ? 0 : offset, duration: 1.4});
     else el.scrollIntoView({behavior: reduce ? "auto" : "smooth", block: "start"});
   }
   document.addEventListener("click", function (e) {
