@@ -21,7 +21,8 @@ const BEAD = {Sun:"12-mukhi (or 1-mukhi)",Moon:"2-mukhi",Mars:"3-mukhi",Mercury:
 const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const ORD = n => n + (["th","st","nd","rd"][(n % 100 - 20) % 10] || ["th","st","nd","rd"][n % 100] || "th");
 
-let lang = "en", res = null, base = null, offset = 0, chartSel = "D9";
+let lang = "en", res = null, base = null, offset = 0, chartSel = "D9", mdSel = null;
+const PR = Predict({SIGN, PN, LORD, EXALT, OWN, ORD, fmtMon: d => fmtMon(d)});
 try { lang = localStorage.getItem("kundali.lang") || "en"; chartSel = localStorage.getItem("kundali.chart") || "D9"; } catch (e) {}
 
 const cityOpts = CITIES.map((c, i) => `<option value="${i}">${esc(c[0])}</option>`).join("");
@@ -291,14 +292,10 @@ function render() {
   $("t-pl").innerHTML = `<thead><tr><th>Planet</th><th>Sign</th><th>Degree</th><th>House</th><th>Nakshatra</th><th>Notes</th></tr></thead><tbody>` +
     R.rows.map(x => `<tr><td>${pname(x.k)}</td><td>${SIGN[x.s]}<span class="hi">${SIGN_HI[x.s]}</span></td><td class="n">${deg(x.l)}</td><td class="n">${x.house}</td><td>${NAK[x.nk]} ${x.pada}<span class="hi">${NAK_HI[x.nk]}</span></td><td>${x.tags.map(t => `<span class="tag">${t}</span>`).join("")}</td></tr>`).join("") + "</tbody>";
   const yg = yogas(R), ids = new Set(yg.map(y => y.id));
+  renderPredictions(R, yg);
   $("yogas").innerHTML = yg.length ? yg.map(y => { const Y = D.YOGAS[y.id]; return `<div class="yc${["kemadruma","grahan","chandal","shakata"].includes(y.id) ? " warn" : ""}"><b>${esc(Y[0])}</b><span class="yh">${Y[1]}</span><p>${esc(y.detail)}</p><p class="why">${esc(Y[2])}</p></div>`; }).join("") : `<p class="small">No major yogas found.</p>`;
   $("yogas-all").innerHTML = Object.entries(D.YOGAS).map(([id, Y]) => `<div class="yc"><b>${esc(Y[0])}</b><span class="yh">${Y[1]}</span>${ids.has(id) ? ' <span class="tag">in this chart</span>' : ""}<p class="why">${esc(Y[2])}</p></div>`).join("");
   const now = new Date();
-  const yrs = d => (d.end - d.start) / YR, row = (d, max, cur) => `<div class="tr${cur ? " now" : ""}"><span><b>${PN[d.lord][0]}</b><span class="hi">${PN[d.lord][1]}</span></span><span class="bar"><i style="width:${Math.max(3, yrs(d) / max * 100).toFixed(1)}%"></i></span><span class="n">${fmtMon(d.start)} – ${fmtMon(d.end)}</span></div>`;
-  $("t-md").innerHTML = R.das.slice(0, 9).map(d => row(d, 20, d === R.md)).join("");
-  $("ad-h").textContent = `Inside ${PN[R.md.lord][0]} mahadasha`;
-  const amax = Math.max(...R.md.ads.map(yrs));
-  $("t-ad").innerHTML = R.md.ads.map(d => row(d, amax, d.start <= now && now < d.end)).join("");
   const pc = R.pc, ti = pc.tithi % 15 === 14 ? (pc.paksha ? 15 : 14) : pc.tithi % 15;
   const prow = [["Vaar · वार", D.VAAR[pc.vaar]], ["Paksha · पक्ष", pc.paksha ? ["Krishna (waning)", "कृष्ण"] : ["Shukla (waxing)", "शुक्ल"]], ["Tithi · तिथि", D.TITHI[ti]], ["Nakshatra · नक्षत्र", [NAK[r.Moon.nk], NAK_HI[r.Moon.nk]]], ["Yoga · योग", D.YOGA27[pc.yoga]], ["Karana · करण", D.KARANA[pc.karana]], ["Sunrise · सूर्योदय", [pc.sunrise ? fmtTime(pc.sunrise) : "—", ""]]];
   $("panchang").innerHTML = prow.map(p => `<dt>${p[0]}</dt><dd>${esc(p[1][0])} <span class="small">${esc(p[1][1])}</span></dd>`).join("") + `<dt></dt><dd class="small">The Vedic day starts at sunrise, so a birth before sunrise counts as the previous vaar.</dd>`;
@@ -335,6 +332,51 @@ function render() {
   renderMilan();
 }
 
+
+function readingHTML(X, big) {
+  return `<p class="meta">${esc(X.when)} · ${esc(X.ages)}</p><h3>${esc(X.title)} <span class="h3h">${X.hi}</span></h3>
+<span class="tone ${X.tone.cls}">${X.tone.label}</span><span class="tag">${esc(X.theme)}</span>
+<p class="lead">${esc(X.paras[0])}</p>${X.paras.slice(1, big ? 9 : 2).map(p => `<p>${esc(p)}</p>`).join("")}
+<div class="dw"><div class="do"><b>Make the most of it</b><ul>${X.dos.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div><div class="wt"><b>Watch for</b><ul>${X.watch.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></div>
+<p class="basis">Based on: ${esc(X.basis)}</p>`;
+}
+function renderPredictions(R, yg) {
+  const A = PR.ashtak(R), now = new Date();
+  R.A = A;
+  const cur = PR.dashaReading(R, A, R.md, yg), adl = PR.adLine(R, A, R.md, R.ad), tr = PR.transits(R, A, now);
+  const nextAd = R.md.ads[R.md.ads.indexOf(R.ad) + 1] || (R.das[R.das.indexOf(R.md) + 1] || {}).ads?.[0];
+  $("now-main").innerHTML = `<p class="meta">Now · ${esc(PN[R.md.lord][0])}–${esc(PN[R.ad.lord][0])} period, until ${fmtMon(R.ad.end)}</p>
+<h3>${esc(cur.theme)}, through a ${esc(PN[R.ad.lord][0])} lens</h3><span class="tone ${cur.tone.cls}">${cur.tone.label}</span>
+<p class="lead">${esc(cur.paras[0])}</p><p>${esc(cur.paras[cur.paras.length > 2 ? 2 : 1])}</p>
+<p><b>This sub-period (${esc(adl.when)}):</b> ${esc(adl.text)}</p>
+${nextAd ? `<p><b>Next:</b> ${esc(PN[nextAd.lord][0])} from ${fmtMon(nextAd.start)}. ${esc(KD.KAR[nextAd.lord].theme.charAt(0).toUpperCase() + KD.KAR[nextAd.lord].theme.slice(1))} take over.</p>` : ""}
+<p class="basis"><a href="#dashas">Read the full ${esc(PN[R.md.lord][0])} mahadasha reading</a></p>`;
+  const tn = {Saturn: "Shani", Jupiter: "Guru", Rahu: "Rahu", Ketu: "Ketu"};
+  $("now-transits").innerHTML = tr.map(t => `<div class="tc ${t.good ? "ok" : "hard"}"><b>${tn[t.k]} in ${SIGN[t.s]}</b> <span class="until">${esc(t.until)}</span><p>${esc(t.text)}</p></div>`).join("") +
+    (R.ss.active ? `<div class="tc hard"><b>Sade Sati is running</b><p>Phase ${R.ss.phase} of 3, until about ${fmtMon(R.ss.until)}. Tradition advises patience, service and the 7-mukhi rudraksha.</p></div>` : (R.ss.next - now) < 3 * YR ? `<div class="tc hard"><b>Sade Sati ahead</b><p>Shani's seven-and-a-half-year phase begins about ${fmtMon(R.ss.next)}. It is a period of responsibility and slow, solid growth rather than disaster.</p></div>` : "");
+  $("life-cards").innerHTML = PR.lifeAreas(R, A, yg).map(L => `<article class="lc"><h3>${esc(L.title)} <span class="hh">${L.hi}</span></h3><span class="tone ${{Strong: "rise", Good: "good", Mixed: "mixed", "Needs care": "test"}[L.verdict]}">${L.verdict}</span>
+${L.paras.map((p, i) => `<p${i === 0 ? ' class="lead2"' : ""}>${esc(p)}</p>`).join("")}
+${L.wins.length ? `<div class="wins"><b>Periods that matter most</b><ul>${L.wins.map(w => `<li>${esc(w)}</li>`).join("")}</ul></div>` : ""}<p class="basis">Based on: ${esc(L.basis)}</p></article>`).join("");
+  if (!mdSel || !R.das.some(d => d.lord === mdSel)) mdSel = R.md.lord;
+  const yrs = d => (d.end - d.start) / YR;
+  $("t-md").innerHTML = R.das.slice(0, 9).map(d => `<button type="button" class="tr${d === R.md ? " now" : ""}" role="tab" aria-selected="${d.lord === mdSel}" data-md="${d.lord}"><span><b>${PN[d.lord][0]}</b><span class="hi">${PN[d.lord][1]}</span></span><span class="bar"><i style="width:${Math.max(4, yrs(d) / 20 * 100).toFixed(1)}%"></i></span><span class="n">${fmtMon(d.start)} – ${fmtMon(d.end)}</span></button>`).join("");
+  const md = R.das.find(d => d.lord === mdSel), X = PR.dashaReading(R, A, md, yg);
+  $("md-read").innerHTML = readingHTML(X, true) + `<h3 style="font-size:28px;margin-top:22px">Sub-periods <span class="h3h">अंतर्दशा</span></h3><div class="ads">` +
+    md.ads.map(ad => { const L = PR.adLine(R, A, md, ad), c = ad.start <= now && now < ad.end; return `<div class="ad${c ? " cur" : ""}"><header><b>${PN[md.lord][0]}–${PN[ad.lord][0]}</b><span>${esc(L.when)} · age ${Math.max(0, Math.floor((ad.start - R.birth) / YR))}</span><span class="tag">${L.tone.label.replace("A ", "").replace(" period", "")}</span>${c ? '<span class="tag">now</span>' : ""}</header><p>${esc(L.text)}</p></div>`; }).join("") + "</div>";
+  const T = J.positions(now, R.c[1], R.c[2]);
+  const lf = k => PN[k][lang === "hi" ? 3 : 2] + (["Mars","Mercury","Jupiter","Venus","Saturn"].includes(k) && T[k].speed < 0 ? "*" : "");
+  const tt = layout(R.lag, k => k === "Lagna" ? R.lag : Math.floor(T[k].lon / 30), k => k === "Lagna" ? (lang === "hi" ? "ल" : "Asc") : lf(k));
+  $("c-tr").innerHTML = chartSVG(tt);
+  $("tr-sub").textContent = `Planets as they stand on ${fmtDate(now)}, placed in your houses from your ${SIGN[R.lag]} Lagna. * means retrograde.`;
+  const mx = Math.max(...A.sav), hs = [...Array(12).keys()].map(i => ({h: i + 1, s: (R.lag + i) % 12, v: A.sav[(R.lag + i) % 12]}));
+  $("sav").innerHTML = `<div class="savg" role="img" aria-label="Ashtakavarga points by house">${hs.map(x => `<div class="${x.v >= 30 ? "hiv" : x.v <= 24 ? "lov" : ""}"><span>${x.v}</span><i style="height:${(x.v / mx * 78).toFixed(0)}%"></i><small>${x.h}</small></div>`).join("")}</div><p class="small" style="margin:0">Houses 1 to 12 from your Lagna. Green is strong, red needs support.</p>`;
+  const srt = hs.slice().sort((a, b) => b.v - a.v), s12 = hs[11].v, s11 = hs[10].v;
+  $("sav-notes").innerHTML = `<ul><li>Strongest: your ${ORD(srt[0].h)} house of ${KD.HT[srt[0].h]} (${srt[0].v}) and ${ORD(srt[1].h)} house of ${KD.HS[srt[1].h]} (${srt[1].v}). These areas tend to flourish with less effort.</li>
+<li>Needs support: your ${ORD(srt[11].h)} house of ${KD.HS[srt[11].h]} (${srt[11].v}) and ${ORD(srt[10].h)} house of ${KD.HS[srt[10].h]} (${srt[10].v}). Results here come through patience and conscious work.</li>
+<li>${s11 > s12 ? `Your 11th house (${s11}) beats your 12th (${s12}): tradition reads this as earning more than you spend.` : `Your 12th house (${s12}) is close to or above your 11th (${s11}), so saving takes discipline.`} ${hs[0].v >= 25 ? `Your Lagna has ${hs[0].v} points, a sign of good vitality.` : `Your Lagna has ${hs[0].v} points, so health and confidence need care.`}</li></ul>`;
+  $("bav").innerHTML = `<thead><tr><th>Planet</th>${hs.map(x => `<th>${x.h}</th>`).join("")}<th>Total</th></tr></thead><tbody>` + SEVEN.map(k => `<tr><td>${pname(k)}</td>${hs.map(x => { const v = A.bav[k][x.s]; return `<td${v >= 5 ? ' style="font-weight:600"' : ""}>${v}</td>`; }).join("")}<td>${A.bav[k].reduce((a, b) => a + b, 0)}</td></tr>`).join("") + `<tr><td><b>Total</b></td>${hs.map(x => `<td><b>${x.v}</b></td>`).join("")}<td><b>337</b></td></tr></tbody>`;
+}
+
 function shareLink(inp) {
   const q = new URLSearchParams({n: inp.name || "", d: inp.date, t: inp.time, c: CITIES[inp.city][0]});
   return location.origin + location.pathname + "#" + q.toString();
@@ -368,6 +410,7 @@ let raf = 0;
 $("slider").addEventListener("input", () => { offset = +$("slider").value; cancelAnimationFrame(raf); raf = requestAnimationFrame(() => run(base, offset)); });
 $("slider-reset").addEventListener("click", () => { offset = 0; $("slider").value = 0; run(base, 0); });
 $("sel-chart").addEventListener("change", () => openChart($("sel-chart").value, false));
+$("t-md").addEventListener("click", e => { const b = e.target.closest("[data-md]"); if (b) { mdSel = b.dataset.md; if (res) render(); } });
 $("chips").addEventListener("click", e => { const b = e.target.closest("[data-chart]"); if (b) openChart(b.dataset.chart, false); });
 $("t-varga").addEventListener("click", e => { const b = e.target.closest("[data-open-chart]"); if (b) openChart(b.dataset.openChart, true); });
 

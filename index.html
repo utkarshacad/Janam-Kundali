@@ -55,7 +55,7 @@ button,input,select{font:inherit;font-size:16px}
 <div class="wrap">
 <a class="logo" href="#start"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="6" fill="var(--blush)" stroke="var(--red)" stroke-width="1.6"/><path d="M16 3 29 16 16 29 3 16Z M3 3 29 29 M29 3 3 29" fill="none" stroke="var(--red)" stroke-width="1.3"/></svg>Janam Kundali</a>
 <nav class="links" aria-label="Sections">
-<a href="#summary">Overview</a><a href="#charts">Charts</a><a href="#planets">Planets</a><a href="#yogas-sec">Yogas</a><a href="#dashas">Dashas</a><a href="#remedies">Remedies</a><a href="#milan-sec">Milan</a><a href="#library">All charts</a>
+<a href="#summary">Overview</a><a href="#now">Now</a><a href="#life">Life</a><a href="#dashas">Dashas</a><a href="#transits">Transits</a><a href="#charts">Charts</a><a href="#planets">Planets</a><a href="#yogas-sec">Yogas</a><a href="#remedies">Remedies</a><a href="#milan-sec">Milan</a><a href="#library">All charts</a>
 </nav>
 <div class="lang" role="group" aria-label="Chart labels">
 <button type="button" id="lang-en" aria-pressed="true">EN</button>
@@ -192,6 +192,111 @@ input[type=range]{height:30px;accent-color:var(--red);border:0;background:none;p
 @media(max-width:600px){.acts{width:100%;display:grid;grid-template-columns:1fr 1fr}.acts #b-png{grid-column:1/-1}.more summary{width:100%}.menu{right:0;left:auto}.sh svg{width:44px;height:44px}}
 </style>
 
+
+<section class="band g-butter" id="now" aria-labelledby="h-now">
+<div class="wrap">
+<div class="sh"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="22"/><path d="M30 16v14l9 6"/><path d="M30 2v4M30 54v4M2 30h4M54 30h4"/></svg>
+<div><h2 id="h-now">Your life <em>right now</em> <span class="h">अभी का समय</span></h2><p class="dek">The planetary period you are living through, and what the big slow planets are doing to your chart this year.</p></div></div>
+<div class="nowgrid">
+<article class="card cut feature" id="now-main"></article>
+<div class="tcards" id="now-transits"></div>
+</div>
+</div>
+</section>
+
+<section class="band g-white" id="life" aria-labelledby="h-life">
+<div class="wrap">
+<div class="sh"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M8 50h44M14 50V30M26 50V20M38 50V26M50 50V12"/><path d="M10 24 24 12l12 8 16-14"/></svg>
+<div><h2 id="h-life">Career, marriage and money <span class="h">जीवन के क्षेत्र</span></h2><p class="dek">Each reading weighs the key house, its lord, the right divisional chart, Ashtakavarga points and your yogas, then names the periods ahead that matter most.</p></div></div>
+<div class="lgrid" id="life-cards"></div>
+</div>
+</section>
+
+<section class="band g-mint" id="dashas" aria-labelledby="h-dashas">
+<div class="wrap">
+<div class="sh"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M16 6h28M16 54h28M18 6c0 14 24 14 24 24S18 40 18 54M42 6c0 14-24 14-24 24s24 10 24 24"/><path d="M24 48h12"/></svg>
+<div><h2 id="h-dashas">Dashas, period by period <span class="h">विंशोत्तरी दशा</span></h2><p class="dek">The 120-year Vimshottari cycle. Tap any mahadasha to read what it brings and how each of its sub-periods plays out.</p></div></div>
+<div class="dgrid">
+<div class="card"><div id="t-md" class="tl" role="tablist" aria-label="Mahadashas"></div></div>
+<article class="card feature" id="md-read" aria-live="polite"></article>
+</div>
+</div>
+</section>
+
+<section class="band g-sky" id="transits" aria-labelledby="h-tr">
+<div class="wrap">
+<div class="sh"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="24" stroke-dasharray="3 5"/><circle cx="30" cy="30" r="6"/><circle cx="50" cy="16" r="4"/><path d="M47 19 36 26"/></svg>
+<div><h2 id="h-tr">Transits and Ashtakavarga <span class="h">गोचर और अष्टकवर्ग</span></h2><p class="dek">Today's sky laid over your birth chart, and the Ashtakavarga points that decide how kindly each house receives a passing planet.</p></div></div>
+<div class="two">
+<div class="card chart"><h3>Gochar today <span class="h3h">आज का गोचर</span></h3><p class="small" id="tr-sub"></p><div id="c-tr"></div></div>
+<div class="card"><h3>Ashtakavarga <span class="h3h">सर्वाष्टकवर्ग</span></h3><p class="small">Points each house of your chart receives from all seven planets and the Lagna. 28 is average; above 30 the house gives good results, under 25 it needs support.</p><div id="sav"></div><div id="sav-notes"></div></div>
+</div>
+<details class="card all"><summary>Each planet's own Ashtakavarga · भिन्नाष्टकवर्ग</summary><p class="small">Points (0 to 8) each planet scores in each sign. When a planet transits a sign where it has 4 or more, its transit tends to go well.</p><div class="scroll"><table id="bav"></table></div></details>
+</div>
+</section>
+
+<style>
+.feature h3{font-size:clamp(30px,3.4vw,42px);margin-bottom:6px}
+.feature .meta{color:var(--soft);font-size:15px;margin:0 0 12px}
+.feature p{margin:0 0 14px}
+.feature .lead{font-family:var(--disp);font-size:clamp(22px,2.2vw,27px);line-height:1.3}
+.tone{display:inline-block;padding:3px 14px;border-radius:999px;font-weight:600;font-size:14px;margin:0 8px 12px 0}
+.tone.rise{background:var(--mint)}.tone.good{background:var(--sky)}.tone.mixed{background:var(--butter)}.tone.test{background:var(--blush)}
+.dw{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:6px 0 14px}
+.dw div{border-radius:16px;padding:14px 16px}
+.dw .do{background:var(--mint)}.dw .wt{background:var(--blush)}
+.dw b{display:block;font-size:14px;margin-bottom:4px}
+.dw ul{margin:0;padding-left:18px}
+.basis{font-size:14px;color:var(--soft);border-top:1px solid var(--line);padding-top:10px;margin-top:6px}
+.nowgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start}
+.tcards{display:grid;gap:14px}
+.tc{background:var(--paper);border-radius:var(--r);padding:18px 20px;transition:transform .2s}
+.tc:hover{transform:translateY(-2px)}
+.tc b{font-family:var(--disp);font-weight:400;font-size:24px}
+.tc .until{font-size:14px;color:var(--soft)}
+.tc p{margin:6px 0 0;font-size:16px}
+.tc.ok{border-left:6px solid var(--gold)}.tc.hard{border-left:6px solid var(--red)}
+.lgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}
+.lc{background:var(--paper);border-radius:var(--r);padding:24px;box-shadow:0 1px 0 var(--line);transition:transform .2s}
+.lc:hover{transform:translateY(-2px)}
+.lc:nth-child(1){border-top:8px solid var(--gold)}.lc:nth-child(2){border-top:8px solid var(--red)}.lc:nth-child(3){border-top:8px solid #2e8b6a}
+.lc h3{font-size:34px}
+.lc .hh{font-family:var(--hi);color:var(--red);font-size:17px}
+.lc p{margin:0 0 12px}
+.wins{background:var(--bg);border-radius:14px;padding:12px 16px;margin:6px 0 12px}
+.wins b{font-size:14px}
+.wins ul{margin:6px 0 0;padding-left:18px}
+.dgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:24px;align-items:start}
+.tl{display:grid;gap:4px}
+.tr{display:grid;grid-template-columns:7em minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;width:100%;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer;font:inherit;transition:background .2s}
+button.tr:hover{background:var(--bg)}
+.tr[aria-selected=true],button.tr[aria-selected=true]:hover{background:var(--ink);color:var(--bg)}
+.tr[aria-selected=true] .n,.tr[aria-selected=true] .hi{color:color-mix(in srgb,var(--bg) 75%,transparent)}
+.tr.now:not([aria-selected=true]){background:var(--butter)}
+.tr b{font-weight:600}
+.tr .hi{display:inline;margin-left:4px}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--gold)}
+.tr.now .bar i{background:var(--red)}
+.tr .n{font-size:14px;color:var(--soft);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ads{display:grid;gap:10px;margin-top:8px}
+.ad{border:1px solid var(--line);border-radius:16px;padding:12px 16px}
+.ad.cur{background:var(--butter);border-color:transparent}
+.ad header{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.ad header b{font-size:17px}
+.ad header span{font-size:14px;color:var(--soft)}
+.ad p{margin:4px 0 0;font-size:16px}
+.savg{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;align-items:end;height:180px;margin:16px 0 8px}
+.savg div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:13px}
+.savg i{display:block;width:100%;border-radius:8px 8px 3px 3px;background:var(--gold)}
+.savg .hiv i{background:#2e8b6a}.savg .lov i{background:var(--red)}
+.savg small{color:var(--soft);font-size:13px}
+#sav-notes ul{margin:12px 0 0;padding-left:18px}
+#bav td,#bav th{text-align:center;padding:8px 4px}
+#bav td:first-child,#bav th:first-child{text-align:left}
+@media(max-width:980px){.lgrid{grid-template-columns:1fr}.nowgrid,.dgrid{grid-template-columns:1fr}}
+@media(max-width:520px){.dw{grid-template-columns:1fr}.tr{grid-template-columns:6.2em minmax(0,1fr);row-gap:2px}.tr .n{grid-column:1/-1}.savg{gap:3px;height:150px}}
+</style>
 <section class="band g-butter" id="charts" aria-labelledby="h-charts">
 <div class="wrap">
 <div class="sh"><svg viewBox="0 0 60 60" aria-hidden="true"><rect x="6" y="6" width="48" height="48" rx="6"/><path d="M30 6 54 30 30 54 6 30Z M6 6l48 48M54 6 6 54"/></svg>
@@ -263,32 +368,6 @@ td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
 .all summary{cursor:pointer;font-weight:600;min-height:32px}
 .all .yc{background:var(--bg);box-shadow:none;border:1px solid var(--line)}
 .all .ygrid{margin-top:14px}
-</style>
-
-<section class="band g-white" id="dashas" aria-labelledby="h-dashas">
-<div class="wrap">
-<div class="sh"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M16 6h28M16 54h28M18 6c0 14 24 14 24 24S18 40 18 54M42 6c0 14-24 14-24 24s24 10 24 24"/><path d="M24 48h12"/></svg>
-<div><h2 id="h-dashas">Dashas through life <span class="h">विंशोत्तरी दशा</span></h2><p class="dek">The 120-year Vimshottari cycle. Each bar is one mahadasha at its true length; the current one opens into its antardashas.</p></div></div>
-<div class="dgrid">
-<div class="card"><div id="t-md" class="tl"></div></div>
-<div class="card"><h3 class="adh" id="ad-h"></h3><div id="t-ad" class="tl small-tl"></div></div>
-</div>
-</div>
-</section>
-<style>
-.dgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start}
-.tl{display:grid;gap:4px}
-.tr{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 10px;border-radius:12px}
-.tr.now{background:var(--butter)}
-.tr b{font-weight:600}
-.tr .hi{display:inline;margin-left:4px}
-.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
-.bar i{display:block;height:100%;border-radius:99px;background:var(--gold)}
-.tr.now .bar i{background:var(--red)}
-.tr .n{font-size:14px;color:var(--soft);white-space:nowrap;font-variant-numeric:tabular-nums}
-.adh{font-size:26px;margin-bottom:10px}
-@media(max-width:860px){.dgrid{grid-template-columns:1fr}}
-@media(max-width:480px){.tr{grid-template-columns:6.5em minmax(0,1fr);row-gap:2px}.tr .n{grid-column:1/-1}}
 </style>
 
 <section class="band g-sky" id="day" aria-labelledby="h-day">
@@ -403,6 +482,7 @@ body{font-size:13px}
 <script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
 <script src="core.js"></script>
 <script src="data.js"></script>
+<script src="predict.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

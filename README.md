@@ -20,6 +20,10 @@ Enter a name, date and time of birth (IST) and an Indian city to get:
 - PNG download, Print / Save as PDF, WhatsApp share and copyable links that reopen a chart
 - Saved charts kept in the browser
 
+- Predictions: a reading for every mahadasha and antardasha, "Your life right now", and Career, Marriage and Money readings with the periods that matter most
+- Transits (gochar) laid over the birth chart, with classical results from the Moon and Lagna and the date each planet moves on
+- Ashtakavarga: Sarvashtakavarga by house and each planet's Bhinnashtakavarga
+
 ## Method
 
 - Lahiri (Chitrapaksha) ayanamsa, whole-sign houses, mean Rahu
@@ -33,4 +37,5 @@ Rudraksha and dosha notes follow traditional jyotish rules; there is no scientif
 - `index.html` – page and styles
 - `core.js` – astronomy and jyotish calculations
 - `data.js` – names, tables and explanations
+- `predict.js` – Ashtakavarga and the prediction engine
 - `app.js` – interface, charts and PNG export

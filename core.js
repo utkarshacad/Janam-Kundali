@@ -96,6 +96,32 @@ var Jyotish = (function (A) {
     if (rise && birth < rise) wd = (wd + 6) % 7;
     return { tithi: tithi, paksha: tithi < 15 ? 0 : 1, yoga: yoga, karana: k === 0 ? 10 : k >= 57 ? 7 + (k - 57) : (k - 1) % 7, vaar: wd, sunrise: rise };
   }
+
+  function planetSid(body, date) {
+    var t = A.MakeTime(date), a = ayan(t);
+    if (body === 'Rahu' || body === 'Ketu') {
+      var T = t.tt / 36525, node = 125.04452 - 1934.136261 * T + 0.0020708 * T * T + T * T * T / 450000;
+      return norm(node - a + (body === 'Ketu' ? 180 : 0));
+    }
+    var l = body === 'Moon' ? A.EclipticGeoMoon(t).lon : ectLon(body, t);
+    return norm(l - a - A.e_tilt(t).dpsi / 3600);
+  }
+  function nextChange(body, date, maxDays) {
+    var s0 = Math.floor(planetSid(body, date) / 30), d = date.getTime(), step = body === 'Moon' ? 3600000 : 86400000;
+    for (var i = 1; i < (maxDays || 1200) * 86400000 / step; i++) {
+      var dd = new Date(d + i * step), s = Math.floor(planetSid(body, dd) / 30);
+      if (s !== s0) return {date: dd, sign: s};
+    }
+    return null;
+  }
+  function nextEntry(body, sign, date, maxDays) {
+    var d = date.getTime();
+    for (var i = 0; i < (maxDays || 4400); i += 3) {
+      var dd = new Date(d + i * 86400000);
+      if (Math.floor(planetSid(body, dd) / 30) === sign) return dd;
+    }
+    return null;
+  }
   function dashas(birth, moonLon) {
     var L = 360 / 27, n = Math.floor(moonLon / L), done = (moonLon % L) / L, i0 = n % 9;
     var start = birth.getTime() - done * NAK_DY[DL[i0]] * YEAR, list = [];
@@ -126,6 +152,6 @@ var Jyotish = (function (A) {
     while (d < lim && !inSS(rel(new Date(d)))) d += step;
     return { active: false, next: new Date(d) };
   }
-  return { varga: varga, panchang: panchang, positions: positions, lagnaWindow: lagnaWindow, navamsa: navamsa, dashas: dashas, sadeSati: sadeSati, DL: DL };
+  return { planetSid: planetSid, nextChange: nextChange, nextEntry: nextEntry, varga: varga, panchang: panchang, positions: positions, lagnaWindow: lagnaWindow, navamsa: navamsa, dashas: dashas, sadeSati: sadeSati, DL: DL };
 })(typeof Astronomy !== 'undefined' ? Astronomy : require('astronomy-engine'));
 if (typeof module !== 'undefined') module.exports = Jyotish;
