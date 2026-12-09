@@ -345,29 +345,73 @@ function readingHTML(X, big) {
 <div class="dw"><div class="do"><b>Make the most of it</b><ul>${X.dos.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div><div class="wt"><b>Watch for</b><ul>${X.watch.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></div>
 <p class="basis">Based on: ${esc(X.basis)}</p>`;
 }
+function renderStory(R, A, cur, adl, tr, nextAd, yg) {
+  const now = new Date(), PLx = KD.PL, md = R.md, ad = R.ad, m = PLx[md.lord], hmd = R.r[md.lord].house, age = d => Math.max(0, Math.floor((d - R.birth) / YR));
+  const nextMd = R.das[R.das.indexOf(md) + 1], left = Math.max(1, Math.round((md.end - now) / (YR / 12)));
+  $("h-now").textContent = m.years;
+  $("op-lead").textContent = `From ${istParts(md.start).y} to ${fmtMon(md.end)}, your life runs on ${m.name}, ${m.gloss}. These are years when ${m.gist}. Most of it plays out in ${KD.AREA[hmd]}.`;
+  $("op-next").textContent = `${KD.TONE_P[cur.tone.cls]} About ${left < 24 ? left + " months" : Math.round(left / 12) + " years"} of it remain; then ${nextMd ? PLx[nextMd.lord].years.toLowerCase().replace("your ", "your ") : "a new chapter"} begin.`;
+  $("op-art").innerHTML = ART.planet(md.lord, "blush", "reveal big");
+  const trk = Object.fromEntries(tr.map(t => [t.k, t])), areaScore = {}, LA = PR.lifeAreas(R, A, yg), vmap = {Strong: 1, Good: 0.5, Mixed: 0, "Needs care": -1};
+  Object.entries(KD.METER).forEach(([id, M]) => {
+    let sc = 0;
+    tr.forEach(t => { if (M.h.includes(t.hL)) sc += t.good ? 1 : -1; });
+    [[ad.lord, adl.tone], [md.lord, cur.tone]].forEach(([k, T]) => { if (M.h.includes(R.r[k].house)) sc += ["rise", "good"].includes(T.cls) ? 1 : -1; });
+    const L = LA.find(x => x.id === {money: "wealth", work: "career", love: "marriage"}[id]); if (L) sc += vmap[L.verdict];
+    if (id === "calm" && (R.ss.active || (R.ss.next - now) < YR)) sc -= 1;
+    if (id === "calm" && trk.Saturn && [4, 8, 1].includes(trk.Saturn.hM)) sc -= 1;
+    areaScore[id] = Math.max(0, Math.min(4, Math.round(2 + sc)));
+  });
+  $("meters").innerHTML = Object.entries(KD.METER).map(([id, M]) => { const v = areaScore[id]; return `<div class="meter">${ART.draw(M.art, ["mint", "blush", "butter", "sky"][Object.keys(KD.METER).indexOf(id)], "reveal")}<b>${M.t}, next 12 months</b><strong>${M.w[v]}</strong><span class="dots" aria-label="${v + 1} of 5">${[0, 1, 2, 3, 4].map(i => `<i class="${i <= v ? "on" : ""}"></i>`).join("")}</span></div>`; }).join("");
+  const span = 90, tint = {Sun: "butter", Moon: "sky", Mars: "blush", Mercury: "mint", Jupiter: "butter", Venus: "blush", Saturn: "sky", Rahu: "mint", Ketu: "sky"};
+  let rib = "", acc = 0;
+  R.das.forEach(d => { const a0 = Math.max(0, (d.start - R.birth) / YR), a1 = Math.min(span, (d.end - R.birth) / YR); if (a1 <= a0) return; const w = (a1 - a0) / span * 100; rib += `<span class="${d === md ? "cur" : ""}" style="width:${w.toFixed(2)}%;background:var(--${tint[d.lord]})" title="${PLx[d.lord].name}, ages ${Math.round(a0)}–${Math.round(a1)}">${w > 8.5 ? PLx[d.lord].name : ""}</span>`; acc += w; });
+  const ageNow = (now - R.birth) / YR;
+  $("ribbon").innerHTML = rib + `<em class="pin" style="left:${Math.min(96, Math.max(4, ageNow / span * 100)).toFixed(1)}%">You are ${Math.floor(ageNow)}</em>`;
+  const rel = k => { if (k === md.lord) return ""; const r = hFrom(R.r[k].s, R.r[md.lord].s); return [6, 8, 12].includes(r) ? "It pulls a little against the bigger period, so expect a few detours." : [2, 11].includes(r) ? "Together with the bigger period it favours gains." : "It works smoothly with the bigger period."; };
+  const ch = [], ha = R.r[ad.lord].house;
+  ch.push({art: ART.house(ha, "mint", "reveal"), when: `Now until ${fmtMon(ad.end)}`, title: KD.AREA_T[ha], text: [`Inside the bigger period, ${PLx[ad.lord].name}, ${PLx[ad.lord].gloss}, sets the mood. It brings ${PLx[ad.lord].short} into ${KD.AREA[ha]}. ${rel(ad.lord)}`, KD.HDO[ha]]});
+  if (nextAd) { const hn = R.r[nextAd.lord].house; ch.push({art: ART.house(hn, "sky", "reveal"), when: `From ${fmtMon(nextAd.start)}`, title: KD.AREA_T[hn], text: [`Then ${PLx[nextAd.lord].name}, ${PLx[nextAd.lord].gloss}, takes over until ${fmtMon(nextAd.end)}, shifting your attention to ${KD.AREA[hn]}. ${KD.TONE_P[PR.tone(PR.score(R, A, nextAd.lord)).cls]}`]}); }
+  const sa = trk.Saturn, ju = trk.Jupiter, ra = trk.Rahu, ke = trk.Ketu;
+  if (sa) ch.push({art: ART.draw("hourglass", "blush", "reveal"), when: sa.until.split(",")[0], title: R.ss.active ? "Shani's long lesson" : (R.ss.next - now) < 2 * YR ? `Shani's long lesson begins ${fmtMon(R.ss.next)}` : "Shani, the slow teacher", text: [`Shani moves slowly, spending about two and a half years in each sign. ${KD.SAT_P[sa.hM]} You will feel it most in ${KD.AREA[sa.hL]}.`, !R.ss.active && (R.ss.next - now) < 2 * YR ? `Then comes Sade Sati: seven and a half years of responsibility and slow, solid growth. It is not a curse; many people build their most lasting work in it.` : ""]});
+  if (ju) ch.push({art: ART.draw("tree", "mint", "reveal"), when: ju.until.split(",")[0], title: `Guru's gift: ${KD.AREA_T[ju.hL].toLowerCase()}`, text: [`Guru, ${PLx.Jupiter.gloss}, changes sign about once a year. ${KD.JUP_P[ju.hM]} In your chart it lights up ${KD.AREA[ju.hL]}.`]});
+  if (ra && ke) ch.push({art: ART.draw("boat", "sky", "reveal"), when: ra.until.split(",")[0], title: "The restless pair", text: [`Rahu and Ketu, the two shadow planets, stay about eighteen months in each sign. Rahu is stirring up ${KD.NODE_P[ra.hM]}, working through ${KD.AREA[ra.hL]}. Ketu, opposite, quietly loosens your grip on ${KD.AREA[ke.hL]}.`]});
+  $("chapters").innerHTML = ch.map((c, i) => `<article class="ch"><div class="ch-art ${i % 2 ? "l" : "r"}">${c.art}</div><p class="when">${esc(c.when)}</p><h3>${esc(c.title)}</h3>${c.text.filter(Boolean).map(t => `<p>${esc(t)}</p>`).join("")}</article>`).join("");
+  $("now-dw").innerHTML = `<div><h3>Lean into</h3><ul>${[KD.KAR[md.lord].do, KD.HDO[ha]].map(x => `<li>${esc(x)}</li>`).join("")}</ul></div><div><h3>Go easy on</h3><ul>${[KD.KAR[md.lord].watch, "Keep an eye on " + KD.HW[ha] + "."].map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
+  const tn = {Saturn: "Shani", Jupiter: "Guru", Rahu: "Rahu", Ketu: "Ketu"};
+  $("now-tech").innerHTML = `<p><b>${esc(PN[md.lord][0])} mahadasha, ${esc(PN[ad.lord][0])} antardasha.</b> ${esc(cur.paras[0])}</p><p>${esc(adl.text)}</p>` + tr.map(t => `<p><b>${tn[t.k]} in ${SIGN[t.s]}</b> (${ORD(t.hL)} from Lagna, ${ORD(t.hM)} from Moon). ${esc(t.text)} ${esc(t.until)}.</p>`).join("");
+  revealArt();
+}
+let artObs = null;
+function revealArt() {
+  const els = document.querySelectorAll(".art.reveal:not(.in)");
+  if (!("IntersectionObserver" in window)) { els.forEach(e => e.classList.add("in")); return; }
+  if (!artObs) artObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); artObs.unobserve(e.target); } }), {threshold: 0.25});
+  els.forEach(e => artObs.observe(e));
+}
+
 function renderPredictions(R, yg) {
   const A = PR.ashtak(R), now = new Date();
   R.A = A;
   const cur = PR.dashaReading(R, A, R.md, yg), adl = PR.adLine(R, A, R.md, R.ad), tr = PR.transits(R, A, now);
   const nextAd = R.md.ads[R.md.ads.indexOf(R.ad) + 1] || (R.das[R.das.indexOf(R.md) + 1] || {}).ads?.[0];
-  $("now-main").innerHTML = `<p class="meta">Now · ${esc(PN[R.md.lord][0])}–${esc(PN[R.ad.lord][0])} period, until ${fmtMon(R.ad.end)}</p>
-<h3>${esc(cur.theme)}, through a ${esc(PN[R.ad.lord][0])} lens</h3><span class="tone ${cur.tone.cls}">${cur.tone.label}</span>
-<p class="lead">${esc(cur.paras[0])}</p><p>${esc(cur.paras[cur.paras.length > 2 ? 2 : 1])}</p>
-<p><b>This sub-period (${esc(adl.when)}):</b> ${esc(adl.text)}</p>
-${nextAd ? `<p><b>Next:</b> ${esc(PN[nextAd.lord][0])} from ${fmtMon(nextAd.start)}. ${esc(KD.KAR[nextAd.lord].theme.charAt(0).toUpperCase() + KD.KAR[nextAd.lord].theme.slice(1))} take over.</p>` : ""}
-<p class="basis"><a href="#dashas">Read the full ${esc(PN[R.md.lord][0])} mahadasha reading</a></p>`;
-  const tn = {Saturn: "Shani", Jupiter: "Guru", Rahu: "Rahu", Ketu: "Ketu"};
-  $("now-transits").innerHTML = tr.map(t => `<div class="tc ${t.good ? "ok" : "hard"}"><b>${tn[t.k]} in ${SIGN[t.s]}</b> <span class="until">${esc(t.until)}</span><p>${esc(t.text)}</p></div>`).join("") +
-    (R.ss.active ? `<div class="tc hard"><b>Sade Sati is running</b><p>Phase ${R.ss.phase} of 3, until about ${fmtMon(R.ss.until)}. Tradition advises patience, service and the 7-mukhi rudraksha.</p></div>` : (R.ss.next - now) < 3 * YR ? `<div class="tc hard"><b>Sade Sati ahead</b><p>Shani's seven-and-a-half-year phase begins about ${fmtMon(R.ss.next)}. It is a period of responsibility and slow, solid growth rather than disaster.</p></div>` : "");
-  $("life-cards").innerHTML = PR.lifeAreas(R, A, yg).map(L => `<article class="lc"><h3>${esc(L.title)} <span class="hh">${L.hi}</span></h3><span class="tone ${{Strong: "rise", Good: "good", Mixed: "mixed", "Needs care": "test"}[L.verdict]}">${L.verdict}</span>
-${L.paras.map((p, i) => `<p${i === 0 ? ' class="lead2"' : ""}>${esc(p)}</p>`).join("")}
-${L.wins.length ? `<div class="wins"><b>Periods that matter most</b><ul>${L.wins.map(w => `<li>${esc(w)}</li>`).join("")}</ul></div>` : ""}<p class="basis">Based on: ${esc(L.basis)}</p></article>`).join("");
+  renderStory(R, A, cur, adl, tr, nextAd, yg);
+  const LART = {career: "stairs", marriage: "rings", wealth: "coins"}, LT = {career: "mint", marriage: "blush", wealth: "butter"};
+  $("life-cards").innerHTML = PR.lifeAreas(R, A, yg).map(L => `<article class="lc">${ART.draw(LART[L.id], LT[L.id], "reveal lc-art")}<h3>${esc(L.title)} <span class="hh">${L.hi}</span></h3><span class="tone ${{Strong: "rise", Good: "good", Mixed: "mixed", "Needs care": "test"}[L.verdict]}">${L.verdict}</span>
+<p class="lead2">${esc(L.paras[0].replace(/^In short: /, "").replace(/^./, c => c.toUpperCase()))}</p>
+${L.wins.length ? `<div class="wins"><b>When it matters most</b><ul>${L.wins.map(w => `<li>${esc(w)}</li>`).join("")}</ul></div>` : ""}
+<details class="why"><summary>Why the chart says this</summary>${L.paras.slice(1).map(p => `<p>${esc(p)}</p>`).join("")}<p class="basis">Based on: ${esc(L.basis)}</p></details></article>`).join("");
   if (!mdSel || !R.das.some(d => d.lord === mdSel)) mdSel = R.md.lord;
   const yrs = d => (d.end - d.start) / YR;
   $("t-md").innerHTML = R.das.slice(0, 9).map(d => `<button type="button" class="tr${d === R.md ? " now" : ""}" role="tab" aria-selected="${d.lord === mdSel}" data-md="${d.lord}"><span><b>${PN[d.lord][0]}</b><span class="hi">${PN[d.lord][1]}</span></span><span class="bar"><i style="width:${Math.max(4, yrs(d) / 20 * 100).toFixed(1)}%"></i></span><span class="n">${fmtMon(d.start)} – ${fmtMon(d.end)}</span></button>`).join("");
   const md = R.das.find(d => d.lord === mdSel), X = PR.dashaReading(R, A, md, yg);
-  $("md-read").innerHTML = readingHTML(X, true) + `<h3 style="font-size:28px;margin-top:22px">Sub-periods <span class="h3h">अंतर्दशा</span></h3><div class="ads">` +
+  const PLm = KD.PL[md.lord], hmd = R.r[md.lord].house;
+  $("md-read").innerHTML = `<div class="ch-art r">${ART.planet(md.lord, "butter", "reveal")}</div><p class="meta">${esc(X.when)} · ${esc(X.ages)}</p><h3>${esc(PLm.years.replace("Your ", "The "))} <span class="h3h">${X.hi}</span></h3><span class="tone ${X.tone.cls}">${X.tone.label}</span>
+<p class="lead">During ${PLm.name}'s period, ${esc(PLm.gist)}. In your chart it plays out mostly in ${esc(KD.AREA[hmd])}. ${esc(KD.TONE_P[X.tone.cls])}</p>
+<div class="dw"><div class="do"><b>Make the most of it</b><ul>${X.dos.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div><div class="wt"><b>Watch for</b><ul>${X.watch.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></div>
+<details class="why"><summary>The astrology behind this period</summary>${X.paras.map(p => `<p>${esc(p)}</p>`).join("")}<p class="basis">Based on: ${esc(X.basis)}</p></details>` + `<h3 style="font-size:28px;margin-top:22px">Sub-periods <span class="h3h">अंतर्दशा</span></h3><div class="ads">` +
     md.ads.map(ad => { const L = PR.adLine(R, A, md, ad), c = ad.start <= now && now < ad.end; return `<div class="ad${c ? " cur" : ""}"><header><b>${PN[md.lord][0]}–${PN[ad.lord][0]}</b><span>${esc(L.when)} · age ${Math.max(0, Math.floor((ad.start - R.birth) / YR))}</span><span class="tag">${L.tone.label.replace("A ", "").replace(" period", "")}</span>${c ? '<span class="tag">now</span>' : ""}</header><p>${esc(L.text)}</p></div>`; }).join("") + "</div>";
+  revealArt();
   const T = J.positions(now, R.c[1], R.c[2]);
   const lf = k => PN[k][lang === "hi" ? 3 : 2] + (["Mars","Mercury","Jupiter","Venus","Saturn"].includes(k) && T[k].speed < 0 ? "*" : "");
   const tt = layout(R.lag, k => k === "Lagna" ? R.lag : Math.floor(T[k].lon / 30), k => k === "Lagna" ? (lang === "hi" ? "ल" : "Asc") : lf(k));

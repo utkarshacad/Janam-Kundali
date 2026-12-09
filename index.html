@@ -192,16 +192,69 @@ input[type=range]{height:30px;accent-color:var(--red);border:0;background:none;p
 </style>
 
 
-<section class="band g-butter" id="now" aria-labelledby="h-now">
+<section class="band g-butter story" id="now" aria-labelledby="h-now">
 <div class="wrap">
-<div class="sh"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="22"/><path d="M30 16v14l9 6"/><path d="M30 2v4M30 54v4M2 30h4M54 30h4"/></svg>
-<div><h2 id="h-now">Your life <em>right now</em> <span class="h">अभी का समय</span></h2><p class="dek">The planetary period you are living through, and what the big slow planets are doing to your chart this year.</p></div></div>
-<div class="nowgrid">
-<article class="card cut feature" id="now-main"></article>
-<div class="tcards" id="now-transits"></div>
+<div class="opener">
+<div class="op-text"><p class="kick">Your life right now</p><h2 id="h-now"></h2><p class="op-lead" id="op-lead"></p><p class="op-next" id="op-next"></p></div>
+<div class="op-art" id="op-art"></div>
 </div>
+<div class="meters" id="meters" aria-label="The next twelve months at a glance"></div>
+<figure class="ribbon"><div class="rib" id="ribbon"></div><figcaption class="small">Your life in planetary periods, from birth to age 90. Each band is one period at its true length.</figcaption></figure>
+<div class="chapters" id="chapters"></div>
+<div class="dw2" id="now-dw"></div>
+<details class="card behind"><summary>The astrology behind this</summary><div id="now-tech"></div></details>
 </div>
 </section>
+<style>
+.story .opener{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(20px,4vw,56px);align-items:center;margin-bottom:clamp(36px,5vw,64px)}
+.kick{margin:0 0 10px;font-size:16px;font-weight:600;color:var(--red)}
+.story h2{font-size:clamp(52px,8vw,108px);line-height:.95}
+.op-lead{font-family:var(--disp);font-size:clamp(22px,2.4vw,30px);line-height:1.3;margin:20px 0 12px;max-width:30em}
+.op-next{color:var(--soft);margin:0}
+.op-art svg{width:100%;max-width:440px;display:block;margin:auto}
+.art{color:var(--ink)}
+.art .a{stroke:var(--red)}
+.art .ink *{stroke-dasharray:900;stroke-dashoffset:900;transition:stroke-dashoffset 2.4s cubic-bezier(.3,.6,.2,1)}
+.art .blob{transform-origin:122px 128px;transform:scale(.6);opacity:0;transition:transform 1.2s ease,opacity 1.2s ease}
+.art.in .ink *{stroke-dashoffset:0}
+.art.in .blob{transform:none;opacity:1}
+.meters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:clamp(36px,5vw,56px)}
+.meter{background:var(--paper);border-radius:22px;padding:16px 18px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 14px;align-items:center}
+.meter svg{width:64px;height:64px;grid-row:span 3}
+.meter b{font-size:15px;color:var(--soft);font-weight:500}
+.meter strong{font-family:var(--disp);font-weight:400;font-size:24px;line-height:1.1}
+.dots{display:flex;gap:5px}
+.dots i{width:22px;height:6px;border-radius:9px;background:var(--line)}
+.dots i.on{background:var(--red)}
+.ribbon{margin:0 0 clamp(40px,6vw,72px)}
+.rib{position:relative;display:flex;height:58px;border-radius:16px;overflow:hidden;background:var(--paper);margin-top:38px}
+.rib span{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;border-right:2px solid var(--butter);white-space:nowrap;overflow:hidden}
+.rib span.cur{background:var(--ink)!important;color:var(--bg)}
+.pin{position:absolute;top:-34px;transform:translateX(-50%);font-size:13px;font-weight:600;white-space:nowrap;background:var(--red);color:#fff;padding:3px 10px;border-radius:999px}
+.ribwrap{position:relative}
+.ribbon figcaption{margin-top:8px}
+.chapters{max-width:920px;margin:0 auto}
+.ch{display:flow-root;margin:0 0 clamp(28px,5vw,56px)}
+.ch-art{width:clamp(150px,36%,320px);shape-outside:circle(50%);shape-margin:14px;margin:0 0 8px}
+.ch-art.l{float:left;margin-right:clamp(12px,3vw,36px)}
+.ch-art.r{float:right;margin-left:clamp(12px,3vw,36px)}
+.ch-art svg{width:100%;display:block}
+.ch .when{margin:24px 0 4px;font-size:15px;font-weight:600;color:var(--red)}
+.ch h3{font-size:clamp(30px,3.6vw,44px);margin-bottom:12px}
+.ch p{font-size:clamp(17px,1.5vw,19px);line-height:1.7;margin:0 0 12px}
+.dw2{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:920px;margin:0 auto 22px}
+.dw2 div{border-radius:22px;padding:20px 22px;background:var(--paper)}
+.dw2 h3{font-size:26px;margin-bottom:8px}
+.dw2 ul{margin:0;padding-left:20px}
+.dw2 li{margin-bottom:6px}
+.behind{max-width:920px;margin:0 auto}
+.behind summary{cursor:pointer;font-weight:600;min-height:32px}
+.behind p{margin:10px 0 0}
+@supports (animation-timeline: view()){@media (prefers-reduced-motion:no-preference){.ch-art svg{animation:drift linear both;animation-timeline:view();animation-range:entry 0% exit 100%}@keyframes drift{from{transform:translateY(36px) rotate(-4deg)}to{transform:translateY(-36px) rotate(3deg)}}}}
+@media(max-width:900px){.meters{grid-template-columns:1fr 1fr}.story .opener{grid-template-columns:1fr}.op-art{order:-1;max-width:300px}}
+@media(max-width:520px){.meters{grid-template-columns:1fr}.dw2{grid-template-columns:1fr}.ch-art{width:44%}.rib span{font-size:11px}}
+@media (prefers-reduced-motion:reduce){.art .ink *{stroke-dashoffset:0}.art .blob{transform:none;opacity:1}}
+</style>
 
 <section class="band g-white" id="life" aria-labelledby="h-life">
 <div class="wrap">
@@ -211,6 +264,16 @@ input[type=range]{height:30px;accent-color:var(--red);border:0;background:none;p
 </div>
 </section>
 
+<style>
+.lc{display:flow-root}
+.lc-art{float:right;width:120px;height:120px;margin:-8px -8px 4px 10px;shape-outside:circle(50%)}
+.lead2{font-family:var(--disp);font-size:22px;line-height:1.35}
+.why{margin-top:8px;border-top:1px solid var(--line);padding-top:10px}
+.why summary{cursor:pointer;font-weight:600;color:var(--red);min-height:32px}
+.why p{font-size:15px;color:var(--soft)}
+#md-read{display:flow-root}
+#md-read .ch-art{width:clamp(130px,34%,230px)}
+</style>
 <section class="band g-mint" id="dashas" aria-labelledby="h-dashas">
 <div class="wrap">
 <div class="sh"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M16 6h28M16 54h28M18 6c0 14 24 14 24 24S18 40 18 54M42 6c0 14-24 14-24 24s24 10 24 24"/><path d="M24 48h12"/></svg>
@@ -488,6 +551,7 @@ body{font-size:13px}
 <script src="core.js"></script>
 <script src="data.js"></script>
 <script src="predict.js"></script>
+<script src="art.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

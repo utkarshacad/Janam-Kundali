@@ -117,7 +117,7 @@ var Predict = (function () {
       res.sort(function (x, y) { return (y.both - x.both) || (x.start - y.start); });
       return res.slice(0, max || 4).sort(function (x, y) { return x.start - y.start; });
     }
-    var winText = function (R, w) { return name(w.md) + "–" + name(w.ad) + ", " + fmtMon(w.start > new Date() ? w.start : new Date()) + " to " + fmtMon(w.end) + " (age " + age(R, w.start > new Date() ? w.start : new Date()) + ")" + (w.both ? ", the strongest" : ""); };
+    var winText = function (R, w) { var s0 = w.start > new Date() ? w.start : new Date(); return fmtMon(s0) + " to " + fmtMon(w.end) + ", age " + age(R, s0) + (w.both ? " (the strongest)" : ""); };
     function area(R, A, h, extraLords) {
       var s = (R.lag + h - 1) % 12, L = LORD[s], occ = NINE.filter(function (k) { return R.r[k].house === h; });
       var sc = score(R, A, L) + (A.sav[s] >= 30 ? 1 : A.sav[s] <= 24 ? -1 : 0);
@@ -134,7 +134,7 @@ var Predict = (function () {
       cp.push("In the Dasamsa (D10), the career chart, the Lagna is " + SIGN[d10] + ", ruled by " + name(d10L) + ". The planets that shape your work most are " + list(inf.map(name)) + ", which point towards " + list(inf.map(function (k) { return D.FIELD2[k]; })) + ".");
       cp.push("Your 10th house holds " + A.sav[c.s] + " Ashtakavarga points (28 is average), " + (A.sav[c.s] >= 30 ? "so effort in your career is well rewarded." : A.sav[c.s] <= 24 ? "so career progress comes through persistence more than luck." : "a fair, steady score.") + (ids.some(function (i) { return ["raj", "amala", "ruchaka", "bhadra", "hamsa", "malavya", "shasha", "lakshmi"].indexOf(i) >= 0; }) ? " Your " + list((yogaList || []).filter(function (y) { return ["raj", "amala", "ruchaka", "bhadra", "hamsa", "malavya", "shasha", "lakshmi"].indexOf(y.id) >= 0; }).map(function (y) { return D.YOGAS[y.id][0]; }).filter(function (v, i, a) { return a.indexOf(v) === i; })) + " add weight to status and success." : ""));
       var cw = windows(R, c.lords.concat([d10L]), now, 15, 4);
-      cp.unshift("In short: " + D.FIELD2[inf[0]] + " suit you best" + (cw.length ? ", and the " + name(cw[0].md) + "–" + name(cw[0].ad) + " period from " + fmtMon(cw[0].start > now ? cw[0].start : now) + " is a key window for a step up." : "."));
+      cp.unshift("In short: " + D.FIELD2[inf[0]] + " suit you best" + (cw.length ? ", and the stretch from " + fmtMon(cw[0].start > now ? cw[0].start : now) + " is a key window for a step up." : "."));
       out.push({id: "career", title: "Career", hi: "करियर", verdict: verdict(c.sc + (ids.indexOf("raj") >= 0 ? 1 : 0)), paras: cp, wins: cw.map(function (w) { return winText(R, w); }), basis: "10th lord " + name(c.L) + " in the " + ORD(cl.house) + "; D10 Lagna " + SIGN[d10] + "; " + A.sav[c.s] + " points in the 10th."});
       var m = area(R, A, 7, ["Venus"]), ml = R.r[m.L], v = R.r.Venus, d9 = J.varga(R.pos.Lagna.lon, 9), d9s7 = (d9 + 6) % 12, d9L = LORD[d9s7], ven9 = J.varga(R.pos.Venus.lon, 9);
       var jup7 = J.nextEntry("Jupiter", m.s, now, 4400);
@@ -145,8 +145,8 @@ var Predict = (function () {
       var manL = [1, 2, 4, 7, 8, 12].indexOf(R.r.Mars.house) >= 0;
       mp.push("Your 7th house holds " + A.sav[m.s] + " Ashtakavarga points. " + (manL ? "Mars sits in a manglik house from your Lagna, so matching with a similar chart is traditionally advised." : "There is no Mangal dosha from your Lagna."));
       var mwr = windows(R, [m.L, "Venus", d9L].concat(m.occ), now, 15, 4), mw = mwr.map(function (w) { return winText(R, w); });
-      mp.unshift("In short: " + (function (t) { return t.charAt(0).toLowerCase() + t.slice(1); })(D.MARRY[ml.house].split(";")[0].split(",")[0].replace(/\.$/, "")) + (mwr.length ? ". The " + name(mwr[0].md) + "–" + name(mwr[0].ad) + " period" + (jup7 ? ", with Guru entering your 7th sign in " + fmtMon(jup7) : "") + ", is the next strong window for commitment." : "."));
-      if (jup7) mw.push("Guru, the classic trigger for marriage, next enters your 7th house sign in " + fmtMon(jup7) + ".");
+      mp.unshift("In short: " + (function (t) { return t.charAt(0).toLowerCase() + t.slice(1); })(D.MARRY[ml.house].split(";")[0].split(",")[0].replace(/\.$/, "")) + (mwr.length ? ". The stretch from " + fmtMon(mwr[0].start > now ? mwr[0].start : now) + (jup7 ? ", when Jupiter also moves into your house of marriage in " + fmtMon(jup7) : "") + ", is the next strong window for commitment." : "."));
+      if (jup7) mw.push("Jupiter, the classic trigger for marriage, enters your house of marriage in " + fmtMon(jup7) + ".");
       out.push({id: "marriage", title: "Marriage and love", hi: "विवाह", verdict: verdict(m.sc + (dignity("Venus", v.s) === "debilitated" ? -1 : 0)), paras: mp, wins: mw, basis: "7th lord " + name(m.L) + " in the " + ORD(ml.house) + "; Shukra in the " + ORD(v.house) + "; D9 7th house " + SIGN[d9s7] + "; " + A.sav[m.s] + " points in the 7th."});
       var w2 = area(R, A, 2, []), w11 = area(R, A, 11, ["Jupiter"]), l2 = R.r[w2.L], l11 = R.r[w11.L], s12 = (R.lag + 11) % 12;
       var sunH = SEVEN.filter(function (k) { return J.varga(R.pos[k].lon, 2) === 4; }).length;
@@ -156,7 +156,7 @@ var Predict = (function () {
       var wy = (yogaList || []).filter(function (y) { return ["dhana", "lakshmi", "chandramangal", "gaja", "malavya"].indexOf(y.id) >= 0; }).map(function (y) { return D.YOGAS[y.id][0]; });
       if (wy.length) wp.push("Your " + list(wy) + " " + (wy.length > 1 ? "are" : "is") + " a direct promise of wealth in the classical texts.");
       var ww = windows(R, [w2.L, w11.L, "Jupiter"], now, 15, 4);
-      wp.unshift("In short: " + (A.sav[w11.s] > A.sav[s12] ? "a chart that earns more than it spends" : "a chart where saving needs discipline") + (sunH >= 4 ? ", with money made through your own effort" : ", with money built steadily over time") + (ww.length ? ". Wealth gets its biggest push in the " + name(ww[0].md) + "–" + name(ww[0].ad) + " period from " + fmtMon(ww[0].start > now ? ww[0].start : now) + "." : "."));
+      wp.unshift("In short: " + (A.sav[w11.s] > A.sav[s12] ? "a chart that earns more than it spends" : "a chart where saving needs discipline") + (sunH >= 4 ? ", with money made through your own effort" : ", with money built steadily over time") + (ww.length ? ". Money gets its next big push from " + fmtMon(ww[0].start > now ? ww[0].start : now) + "." : "."));
       out.push({id: "wealth", title: "Money and wealth", hi: "धन", verdict: verdict(Math.round((w2.sc + w11.sc) / 2) + (A.sav[w11.s] > A.sav[s12] ? 1 : -1) + (wy.length ? 1 : 0)), paras: wp, wins: ww.map(function (w) { return winText(R, w); }), basis: "2nd lord " + name(w2.L) + " in the " + ORD(l2.house) + "; 11th lord " + name(w11.L) + " in the " + ORD(l11.house) + "; 11th " + A.sav[w11.s] + " vs 12th " + A.sav[s12] + " points."});
       return out;
     }
