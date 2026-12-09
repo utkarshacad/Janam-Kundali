@@ -17,15 +17,17 @@
    COLOUR warm white paper, vermilion ink accent, turmeric marks, pastel blush, butter, mint and sky grounds per section
    TYPE Instrument Serif (italic for emphasis) + Tiro Devanagari Hindi for display, Hind for text
    LAYOUT fixed slim nav with section anchors; hero with form beside line art; then one section per idea, alternating grounds; one column on phones */
-:root{color-scheme:light dark;
+/* light-only: pastels everywhere */
+:root{color-scheme:light;
 --bg:light-dark(#fff8f3,#17100e);--paper:light-dark(#ffffff,#211714);--ink:light-dark(#2b1714,#f7ece6);--soft:light-dark(#72554d,#c8b0a6);
 --line:light-dark(#ecdcd3,#3d2a24);--red:light-dark(#c62f1d,#f0705b);--gold:light-dark(#d99a12,#f2bb45);
 --blush:light-dark(#fde7df,#2e1b17);--butter:light-dark(#fdf2cf,#2c2512);--mint:light-dark(#e3f2ea,#132721);--sky:light-dark(#e6effa,#141f2c);
 --disp:"Instrument Serif","Tiro Devanagari Hindi",Georgia,serif;--hi:"Tiro Devanagari Hindi","Instrument Serif",serif;--r:22px}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-html{scroll-behavior:smooth;scroll-padding-top:120px}
+html{scroll-padding-top:120px}
+html.lenis,html.lenis body{height:auto}.lenis.lenis-stopped{overflow:clip}.lenis [data-lenis-prevent]{overscroll-behavior:contain}.lenis.lenis-smooth iframe{pointer-events:none}
 body{background:var(--bg);color:var(--ink);font:17px/1.6 Hind,"Noto Sans Devanagari",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:var(--disp);font-weight:400;letter-spacing:-.015em;line-height:1.05;margin:0;text-wrap:balance}
 em{font-style:italic;color:var(--red)}
@@ -192,17 +194,45 @@ input[type=range]{height:30px;accent-color:var(--red);border:0;background:none;p
 </style>
 
 
-<section class="band g-butter story" id="now" aria-labelledby="h-now">
-<div class="wrap">
-<div class="opener">
-<div class="op-text"><p class="kick">Your life right now</p><h2 id="h-now"></h2><p class="op-lead" id="op-lead"></p><p class="op-next" id="op-next"></p></div>
-<div class="op-art" id="op-art"></div>
+<style>
+.story{background:var(--butter);transition:background-color .9s ease}
+.scrolly{position:relative;height:calc(var(--n,7) * 100svh)}
+.stage{position:sticky;top:64px;height:calc(100svh - 64px);display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;align-items:center;justify-items:center;padding:28px 0 22px;transition:background-color .9s ease;overflow:hidden}
+.st-kick{margin:0;font-size:15px;font-weight:600;color:var(--red)}
+.st-row{display:grid;grid-template-columns:minmax(0,1fr) min(40vh,340px) minmax(0,1fr);align-items:center;gap:clamp(12px,2.2vw,40px);width:100%;padding:0 max(3vw,16px)}
+.st-l,.st-r{position:relative;height:2.2em;font-family:var(--disp);font-size:clamp(36px,4.8vw,84px);line-height:1}
+.st-l span,.st-r span{position:absolute;inset:0;display:flex;align-items:center;white-space:nowrap;will-change:transform,opacity}
+.st-l span{justify-content:flex-end}
+.st-art{position:relative;aspect-ratio:1;width:100%}
+.st-art svg{position:absolute;inset:0;width:100%;height:100%;will-change:transform,opacity}
+.st-art .ink *{stroke-dasharray:100}
+.st-sub{position:relative;width:min(640px,88vw);height:3.6em;text-align:center;color:var(--soft);font-size:17px}
+.st-sub span{position:absolute;inset:0;will-change:opacity,transform}
+.st-prog{width:min(220px,50vw);height:3px;border-radius:9px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden;margin-top:10px}
+.st-prog i{display:block;height:100%;width:0;background:var(--red)}
+.after{padding:clamp(48px,7vw,96px) 0 clamp(56px,8vw,104px)}
+@media(max-width:760px){.st-row{grid-template-columns:1fr;justify-items:center;gap:6px}.st-art{width:min(62vw,40vh)}.st-l,.st-r{height:1.15em;width:100%;font-size:clamp(38px,11vw,60px)}.st-l span,.st-r span{justify-content:center}.st-sub{height:6.2em;font-size:15px}}
+@media (prefers-reduced-motion:reduce){.stage{transition:none}}
+</style>
+<section class="story" id="now" aria-labelledby="h-now">
+
+<h2 class="sr" id="h-now">Your life right now</h2>
+<div class="scrolly" id="scrolly">
+<div class="stage" id="stage" aria-hidden="true">
+<p class="st-kick">Your life right now</p>
+<div class="st-row"><div class="st-l" id="st-l"></div><div class="st-art" id="st-art"></div><div class="st-r" id="st-r"></div></div>
+<div class="st-sub" id="st-sub"></div>
+<div class="st-prog"><i id="st-bar"></i></div>
 </div>
+</div>
+<div class="wrap">
+<div class="after" id="after">
 <div class="meters" id="meters" aria-label="The next twelve months at a glance"></div>
 <figure class="ribbon"><div class="rib" id="ribbon"></div><figcaption class="small">Your life in planetary periods, from birth to age 90. Each band is one period at its true length.</figcaption></figure>
 <div class="chapters" id="chapters"></div>
 <div class="dw2" id="now-dw"></div>
 <details class="card behind"><summary>The astrology behind this</summary><div id="now-tech"></div></details>
+</div>
 </div>
 </section>
 <style>
@@ -214,8 +244,8 @@ input[type=range]{height:30px;accent-color:var(--red);border:0;background:none;p
 .op-art svg{width:100%;max-width:440px;display:block;margin:auto}
 .art{color:var(--ink)}
 .art .a{stroke:var(--red)}
-.art .ink *{stroke-dasharray:900;stroke-dashoffset:900;transition:stroke-dashoffset 2.4s cubic-bezier(.3,.6,.2,1)}
-.art .blob{transform-origin:122px 128px;transform:scale(.6);opacity:0;transition:transform 1.2s ease,opacity 1.2s ease}
+.art.reveal .ink *{stroke-dasharray:900;stroke-dashoffset:900;transition:stroke-dashoffset 2.4s cubic-bezier(.3,.6,.2,1)}
+.art.reveal .blob{transform-origin:122px 128px;transform:scale(.6);opacity:0;transition:transform 1.2s ease,opacity 1.2s ease}
 .art.in .ink *{stroke-dashoffset:0}
 .art.in .blob{transform:none;opacity:1}
 .meters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:clamp(36px,5vw,56px)}
@@ -253,7 +283,7 @@ input[type=range]{height:30px;accent-color:var(--red);border:0;background:none;p
 @supports (animation-timeline: view()){@media (prefers-reduced-motion:no-preference){.ch-art svg{animation:drift linear both;animation-timeline:view();animation-range:entry 0% exit 100%}@keyframes drift{from{transform:translateY(36px) rotate(-4deg)}to{transform:translateY(-36px) rotate(3deg)}}}}
 @media(max-width:900px){.meters{grid-template-columns:1fr 1fr}.story .opener{grid-template-columns:1fr}.op-art{order:-1;max-width:300px}}
 @media(max-width:520px){.meters{grid-template-columns:1fr}.dw2{grid-template-columns:1fr}.ch-art{width:44%}.rib span{font-size:11px}}
-@media (prefers-reduced-motion:reduce){.art .ink *{stroke-dashoffset:0}.art .blob{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.art.reveal .ink *{stroke-dashoffset:0}.art.reveal .blob{transform:none;opacity:1}}
 </style>
 
 <section class="band g-white" id="life" aria-labelledby="h-life">
@@ -552,6 +582,8 @@ body{font-size:13px}
 <script src="data.js"></script>
 <script src="predict.js"></script>
 <script src="art.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.27/dist/lenis.min.js"></script>
+<script src="story.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

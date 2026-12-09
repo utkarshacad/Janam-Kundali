@@ -21,6 +21,7 @@ var ART = (function () {
     stairs: '<path d="M34 204h40v-32h40v-32h40v-32h40V76"/><path class="a" d="M194 76V36l24 9-24 9"/><circle cx="96" cy="140" r="8"/><path d="M96 148v20M96 156l-10 8M96 156l10-6M96 168l-8 14M96 168l8 14"/>',
     basket: '<path d="M58 140h124l-16 62H74Z"/><path d="M66 162h108M72 182h96M98 140v62M120 140v62M142 140v62"/><circle cx="92" cy="122" r="18"/><circle class="a" cx="124" cy="112" r="21"/><circle cx="156" cy="124" r="17"/><path d="M124 91q6-14 18-14-4 12-18 14"/>',
     birds: '<path class="a" d="M40 134 192 92a11 11 0 0 1 6 20L56 150Z"/><path d="M116 114 90 70h14l46 34M130 130l-18 44h14l40-56M44 136l-8-26h10l18 20"/><path d="M40 62q8-8 16 0 8-8 16 0M150 40q6-6 12 0 6-6 12 0M176 158q5-5 10 0 5-5 10 0"/>',
+    kundali: '<path d="M40 40h160v160H40Z"/><path class="a" d="M40 40l160 160M200 40 40 200M120 40l80 80-80 80-80-80Z"/><circle cx="120" cy="84" r="4"/><circle cx="78" cy="120" r="4"/><circle cx="160" cy="150" r="4"/><circle cx="92" cy="176" r="4"/>',
     leaf: '<path class="a" d="M60 186C60 110 120 56 188 52c0 76-52 130-128 134Z"/><path d="M60 186 160 84M96 150h34M120 124h30M80 166l-4-28"/>'
   };
   var HOUSE = ["", "mirror", "coins", "plane", "house", "palette", "knight", "rings", "boat", "road", "stairs", "basket", "birds"];

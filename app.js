@@ -273,7 +273,7 @@ function renderReading(R) {
 function openChart(id, scroll) {
   chartSel = id; try { localStorage.setItem("kundali.chart", id); } catch (e) {}
   if (res) render();
-  if (scroll) $("charts").scrollIntoView({behavior: "smooth", block: "start"});
+  if (scroll) Story.goTo($("charts"));
 }
 
 function render() {
@@ -348,10 +348,6 @@ function readingHTML(X, big) {
 function renderStory(R, A, cur, adl, tr, nextAd, yg) {
   const now = new Date(), PLx = KD.PL, md = R.md, ad = R.ad, m = PLx[md.lord], hmd = R.r[md.lord].house, age = d => Math.max(0, Math.floor((d - R.birth) / YR));
   const nextMd = R.das[R.das.indexOf(md) + 1], left = Math.max(1, Math.round((md.end - now) / (YR / 12)));
-  $("h-now").textContent = m.years;
-  $("op-lead").textContent = `From ${istParts(md.start).y} to ${fmtMon(md.end)}, your life runs on ${m.name}, ${m.gloss}. These are years when ${m.gist}. Most of it plays out in ${KD.AREA[hmd]}.`;
-  $("op-next").textContent = `${KD.TONE_P[cur.tone.cls]} About ${left < 24 ? left + " months" : Math.round(left / 12) + " years"} of it remain; then ${nextMd ? PLx[nextMd.lord].years.toLowerCase().replace("your ", "your ") : "a new chapter"} begin.`;
-  $("op-art").innerHTML = ART.planet(md.lord, "blush", "reveal big");
   const trk = Object.fromEntries(tr.map(t => [t.k, t])), areaScore = {}, LA = PR.lifeAreas(R, A, yg), vmap = {Strong: 1, Good: 0.5, Mixed: 0, "Needs care": -1};
   Object.entries(KD.METER).forEach(([id, M]) => {
     let sc = 0;
@@ -379,6 +375,18 @@ function renderStory(R, A, cur, adl, tr, nextAd, yg) {
   $("chapters").innerHTML = ch.map((c, i) => `<article class="ch"><div class="ch-art ${i % 2 ? "l" : "r"}">${c.art}</div><p class="when">${esc(c.when)}</p><h3>${esc(c.title)}</h3>${c.text.filter(Boolean).map(t => `<p>${esc(t)}</p>`).join("")}</article>`).join("");
   $("now-dw").innerHTML = `<div><h3>Lean into</h3><ul>${[KD.KAR[md.lord].do, KD.HDO[ha]].map(x => `<li>${esc(x)}</li>`).join("")}</ul></div><div><h3>Go easy on</h3><ul>${[KD.KAR[md.lord].watch, "Keep an eye on " + KD.HW[ha] + "."].map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
   const tn = {Saturn: "Shani", Jupiter: "Guru", Rahu: "Rahu", Ketu: "Ketu"};
+  const split = t => { const w = t.split(" "), k = Math.ceil(w.length / 2); return [w.slice(0, k).join(" "), w.slice(k).join(" ")]; };
+  const sc = [], who = esc(R.inp.name && R.inp.name !== "Sample" ? R.inp.name : "You");
+  sc.push({art: ART.draw("kundali", "blush", "st"), tint: "blush", l: "Your story,", r: "right now", sub: `${who} · age ${Math.floor((now - R.birth) / YR)}. Scroll to see what your chart says about the next few years.`});
+  const yw = split(m.years);
+  sc.push({art: ART.planet(md.lord, "butter", "st"), tint: "butter", l: esc(yw[0]), r: esc(yw[1]), sub: `${m.name}'s period, ${istParts(md.start).y} to ${fmtMon(md.end)}. ${esc(m.gist.charAt(0).toUpperCase() + m.gist.slice(1))}.`});
+  const t1 = split(KD.AREA_T[ha]);
+  sc.push({art: ART.house(ha, "mint", "st"), tint: "mint", l: esc(t1[0]), r: esc(t1[1]), sub: `Now until ${fmtMon(ad.end)}: ${PLx[ad.lord].name} brings ${PLx[ad.lord].short} into ${esc(KD.AREA[ha])}.`});
+  if (nextAd) { const hn = R.r[nextAd.lord].house, t2 = split(KD.AREA_T[hn]); sc.push({art: ART.house(hn, "sky", "st"), tint: "sky", l: esc(t2[0]), r: esc(t2[1]), sub: `From ${fmtMon(nextAd.start)}: ${PLx[nextAd.lord].name} brings ${PLx[nextAd.lord].short} into ${esc(KD.AREA[hn])}.`}); }
+  if (sa) { const soon = !R.ss.active && (R.ss.next - now) < 2 * YR; sc.push({art: ART.draw("hourglass", "blush", "st"), tint: "blush", l: R.ss.active || soon ? "Shani's long" : "Shani, the", r: R.ss.active || soon ? "lesson" : "slow teacher", sub: soon ? `Sade Sati begins ${fmtMon(R.ss.next)}: seven and a half years of responsibility and slow, solid growth.` : R.ss.active ? `Sade Sati runs until about ${fmtMon(R.ss.until)}. Patience now builds what lasts.` : esc(KD.SAT_P[sa.hM])}); }
+  if (ju) sc.push({art: ART.draw("tree", "mint", "st"), tint: "mint", l: "Guru's", r: "gift", sub: `${esc(KD.JUP_P[ju.hM])} ${ju.until.split(",")[0]}.`});
+  sc.push({art: ART.draw("kundali", "butter", "st"), tint: "butter", l: "Read the", r: "full story", sub: "Your next twelve months, your life in periods, and what to lean into, just below."});
+  Story.set(sc);
   $("now-tech").innerHTML = `<p><b>${esc(PN[md.lord][0])} mahadasha, ${esc(PN[ad.lord][0])} antardasha.</b> ${esc(cur.paras[0])}</p><p>${esc(adl.text)}</p>` + tr.map(t => `<p><b>${tn[t.k]} in ${SIGN[t.s]}</b> (${ORD(t.hL)} from Lagna, ${ORD(t.hM)} from Moon). ${esc(t.text)} ${esc(t.until)}.</p>`).join("");
   revealArt();
 }
@@ -472,7 +480,7 @@ function drawSaved() {
 }
 $("saved").addEventListener("click", e => {
   const o = e.target.closest("[data-open]"), d = e.target.closest("[data-del]"), a = loadSaved();
-  if (o) { const x = a[+o.dataset.open]; fillForm(x); start(x); window.scrollTo({top: 0, behavior: "smooth"}); }
+  if (o) { const x = a[+o.dataset.open]; fillForm(x); start(x); Story.goTo(document.body, 0); }
   if (d) { a.splice(+d.dataset.del, 1); storeSaved(a); drawSaved(); }
 });
 $("b-save").addEventListener("click", () => {
@@ -488,7 +496,7 @@ $("b-link").addEventListener("click", async () => {
   setTimeout(() => { $("b-link").textContent = "Copy link"; }, 1800);
 });
 $("b-pdf").addEventListener("click", () => window.print());
-$("f").addEventListener("submit", e => { e.preventDefault(); const x = readForm(); if (!x.date || !x.time) return; start(x); try { localStorage.setItem("kundali.last", JSON.stringify(x)); } catch (err) {} history.replaceState(null, "", location.pathname); $("summary").scrollIntoView({behavior: "smooth"}); });
+$("f").addEventListener("submit", e => { e.preventDefault(); const x = readForm(); if (!x.date || !x.time) return; start(x); try { localStorage.setItem("kundali.last", JSON.stringify(x)); } catch (err) {} history.replaceState(null, "", location.pathname); Story.goTo($("summary")); });
 $("mf").addEventListener("submit", e => { e.preventDefault(); mInp = {name: $("m-name").value.trim(), date: $("m-date").value, time: $("m-time").value, city: +$("m-city").value}; renderMilan(); });
 $("m-saved").addEventListener("change", () => { const x = loadSaved()[+$("m-saved").value]; if (!x) return; $("m-name").value = x.name || ""; $("m-date").value = x.date; $("m-time").value = x.time; $("m-city").value = x.city; mInp = x; renderMilan(); });
 $("m-role").addEventListener("change", renderMilan);
