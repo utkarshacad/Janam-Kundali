@@ -178,7 +178,7 @@ function layout(lagSign, signOf, labelOf) {
 function chartSVG(texts) {
   const S = 400, P = 6, W = S - 2 * P, X = v => (P + v * W).toFixed(1);
   let s = `<svg viewBox="0 0 ${S} ${S}" role="img" aria-label="North Indian chart">`;
-  s += `<polygon points="${X(.5)},${X(0)} ${X(.75)},${X(.25)} ${X(.5)},${X(.5)} ${X(.25)},${X(.25)}" fill="var(--goldbg)"/>`;
+  s += `<polygon points="${X(.5)},${X(0)} ${X(.75)},${X(.25)} ${X(.5)},${X(.5)} ${X(.25)},${X(.25)}" fill="var(--blush)"/>`;
   s += `<rect x="${P}" y="${P}" width="${W}" height="${W}" fill="none" stroke="var(--red)" stroke-width="2"/>`;
   s += LINES.map(l => `<line x1="${X(l[0])}" y1="${X(l[1])}" x2="${X(l[2])}" y2="${X(l[3])}" stroke="var(--red)" stroke-width="1.2"/>`).join("");
   s += texts.map(t => t.num ? `<text x="${X(t.x)}" y="${X(t.y)}" text-anchor="middle" dominant-baseline="central" font-size="14" fill="var(--soft)">${esc(t.t)}</text>` : `<text x="${X(t.x)}" y="${X(t.y)}" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="600" fill="var(--ink)">${esc(t.t)}</text>`).join("");
@@ -263,7 +263,8 @@ function openChart(id, scroll) {
 
 function render() {
   const R = res, i = R.inp, r = R.r;
-  $("r-title").textContent = i.name || "Kundali";
+  $("r-title").textContent = i.name || "Your kundali";
+  $("sample-note").textContent = i.name === "Sample" ? "A sample chart. Enter your own details above to make yours." : "Janam kundali · जन्म कुंडली";
   $("r-sub").textContent = `${fmtDate(R.birth)}, ${fmtTime(R.birth)} IST · ${R.c[0]}` + (R.off ? ` (time adjusted ${R.off > 0 ? "+" : ""}${R.off} min)` : "");
   const ak = D.AKSHAR[r.Moon.nk], pi = (r.Moon.pada - 1) * 2;
   const facts = [
@@ -280,7 +281,7 @@ function render() {
   $("c-about").textContent = cc.about;
   $("c-d2").innerHTML = chartSVG(chartTexts(R, cc.id));
   $("chips").innerHTML = D.CHARTS.map(c => `<button type="button" role="tab" data-chart="${c.id}" aria-selected="${c.id === cc.id}">${c.id === "MOON" ? "Moon" : c.id}</button>`).join("");
-  const act = $("chips").querySelector('[aria-selected="true"]'); if (act) $("chips").scrollLeft = act.offsetLeft - 40;
+  const act = $("chips").querySelector('[aria-selected="true"]'); if (act) $("chips").scrollLeft = act.offsetLeft - $("chips").offsetLeft - 8;
   renderReading(R);
   const w = R.win, mins = Math.min(w.start ? Math.round((R.birth - w.start) / 6e4) : 999, w.end ? Math.round((w.end - R.birth) / 6e4) : 999);
   $("win").innerHTML = `<b>Birth time check:</b> this ${esc(SIGN[R.lag])} Lagna holds from ${w.start ? fmtTime(w.start) : "—"} to ${w.end ? fmtTime(w.end) : "—"}. ` +
@@ -290,14 +291,14 @@ function render() {
   $("t-pl").innerHTML = `<thead><tr><th>Planet</th><th>Sign</th><th>Degree</th><th>House</th><th>Nakshatra</th><th>Notes</th></tr></thead><tbody>` +
     R.rows.map(x => `<tr><td>${pname(x.k)}</td><td>${SIGN[x.s]}<span class="hi">${SIGN_HI[x.s]}</span></td><td class="n">${deg(x.l)}</td><td class="n">${x.house}</td><td>${NAK[x.nk]} ${x.pada}<span class="hi">${NAK_HI[x.nk]}</span></td><td>${x.tags.map(t => `<span class="tag">${t}</span>`).join("")}</td></tr>`).join("") + "</tbody>";
   const yg = yogas(R), ids = new Set(yg.map(y => y.id));
-  $("yogas").innerHTML = yg.length ? yg.map(y => { const Y = D.YOGAS[y.id]; return `<div class="card${["kemadruma","grahan","chandal","shakata"].includes(y.id) ? "" : " ok"}"><b>${esc(Y[0])} · ${Y[1]}</b><p>${esc(y.detail)}</p><p class="why">${esc(Y[2])}</p></div>`; }).join("") : `<p class="small">No major yogas found.</p>`;
-  $("yogas-all").innerHTML = Object.entries(D.YOGAS).map(([id, Y]) => `<div class="card${ids.has(id) ? " ok" : ""}"><b>${esc(Y[0])} · ${Y[1]}</b>${ids.has(id) ? ' <span class="tag">in this chart</span>' : ""}<p class="why">${esc(Y[2])}</p></div>`).join("");
+  $("yogas").innerHTML = yg.length ? yg.map(y => { const Y = D.YOGAS[y.id]; return `<div class="yc${["kemadruma","grahan","chandal","shakata"].includes(y.id) ? " warn" : ""}"><b>${esc(Y[0])}</b><span class="yh">${Y[1]}</span><p>${esc(y.detail)}</p><p class="why">${esc(Y[2])}</p></div>`; }).join("") : `<p class="small">No major yogas found.</p>`;
+  $("yogas-all").innerHTML = Object.entries(D.YOGAS).map(([id, Y]) => `<div class="yc"><b>${esc(Y[0])}</b><span class="yh">${Y[1]}</span>${ids.has(id) ? ' <span class="tag">in this chart</span>' : ""}<p class="why">${esc(Y[2])}</p></div>`).join("");
   const now = new Date();
-  $("t-md").innerHTML = `<thead><tr><th>Mahadasha</th><th>From</th><th>To</th></tr></thead><tbody>` +
-    R.das.slice(0, 9).map(d => `<tr class="${d === R.md ? "now" : ""}"><td>${pname(d.lord)}</td><td class="n">${fmtMon(d.start)}</td><td class="n">${fmtMon(d.end)}</td></tr>`).join("") + "</tbody>";
-  $("ad-h").textContent = `Antardashas in ${PN[R.md.lord][0]} · ${PN[R.md.lord][1]} की अंतर्दशा`;
-  $("t-ad").innerHTML = `<thead><tr><th>Antardasha</th><th>From</th><th>To</th></tr></thead><tbody>` +
-    R.md.ads.map(d => `<tr class="${d.start <= now && now < d.end ? "now" : ""}"><td>${pname(d.lord)}</td><td class="n">${fmtMon(d.start)}</td><td class="n">${fmtMon(d.end)}</td></tr>`).join("") + "</tbody>";
+  const yrs = d => (d.end - d.start) / YR, row = (d, max, cur) => `<div class="tr${cur ? " now" : ""}"><span><b>${PN[d.lord][0]}</b><span class="hi">${PN[d.lord][1]}</span></span><span class="bar"><i style="width:${Math.max(3, yrs(d) / max * 100).toFixed(1)}%"></i></span><span class="n">${fmtMon(d.start)} – ${fmtMon(d.end)}</span></div>`;
+  $("t-md").innerHTML = R.das.slice(0, 9).map(d => row(d, 20, d === R.md)).join("");
+  $("ad-h").textContent = `Inside ${PN[R.md.lord][0]} mahadasha`;
+  const amax = Math.max(...R.md.ads.map(yrs));
+  $("t-ad").innerHTML = R.md.ads.map(d => row(d, amax, d.start <= now && now < d.end)).join("");
   const pc = R.pc, ti = pc.tithi % 15 === 14 ? (pc.paksha ? 15 : 14) : pc.tithi % 15;
   const prow = [["Vaar · वार", D.VAAR[pc.vaar]], ["Paksha · पक्ष", pc.paksha ? ["Krishna (waning)", "कृष्ण"] : ["Shukla (waxing)", "शुक्ल"]], ["Tithi · तिथि", D.TITHI[ti]], ["Nakshatra · नक्षत्र", [NAK[r.Moon.nk], NAK_HI[r.Moon.nk]]], ["Yoga · योग", D.YOGA27[pc.yoga]], ["Karana · करण", D.KARANA[pc.karana]], ["Sunrise · सूर्योदय", [pc.sunrise ? fmtTime(pc.sunrise) : "—", ""]]];
   $("panchang").innerHTML = prow.map(p => `<dt>${p[0]}</dt><dd>${esc(p[1][0])} <span class="small">${esc(p[1][1])}</span></dd>`).join("") + `<dt></dt><dd class="small">The Vedic day starts at sunrise, so a birth before sunrise counts as the previous vaar.</dd>`;
@@ -307,13 +308,13 @@ function render() {
     [BEAD[R.md.lord], `For the running ${PN[R.md.lord][0]} mahadasha, until ${fmtMon(R.md.end)}.` + (next && (R.md.end - now) < 3 * YR ? ` After that, ${PN[next.lord][0]} mahadasha points to the ${BEAD[next.lord]}.` : "")],
     [BEAD[rasL], `For the Moon-sign lord ${pn(rasL)}.`]
   ];
-  if (R.ss.active || (R.ss.next - now) < 2 * YR) cards.push(["7-mukhi", "The usual bead for Shani's Sade Sati (see doshas)."]);
+  if (R.ss.active || (R.ss.next - now) < 2 * YR) { const c7 = cards.find(c => c[0] === "7-mukhi"); if (c7) c7[1] += " It is also the usual bead for Shani's Sade Sati, which " + (R.ss.active ? "is running now." : "begins about " + fmtMon(R.ss.next) + "."); else cards.push(["7-mukhi", "The usual bead for Shani's Sade Sati (see the doshas above)."]); }
   const seen = new Set();
-  $("rud").innerHTML = cards.filter(c => !seen.has(c[0] + c[1]) && seen.add(c[0] + c[1])).map(c => `<div class="card"><b>${c[0]}</b><p>${c[1]}</p></div>`).join("") + `<p class="small">These follow traditional jyotish rules. There is no scientific evidence that they work.</p>`;
+  $("rud").innerHTML = cards.filter(c => !seen.has(c[0] + c[1]) && seen.add(c[0] + c[1])).map(c => `<div class="yc"><b>${c[0]}</b><p>${c[1]}</p></div>`).join("");
   const gemFor = [[1, "Lagna lord"], [5, "5th lord (luck, intellect)"], [9, "9th lord (fortune, dharma)"]], gseen = new Set();
   $("gems").innerHTML = gemFor.filter(([h]) => { const p = lordOf(R, h); if (gseen.has(p)) return false; gseen.add(p); return true; }).map(([h, why]) => {
     const p = lordOf(R, h), bad = OWN[p].map(s => hFromLag(R, s)).filter(x => [6, 8, 12].includes(x) && x !== h);
-    return `<div class="card ok"><b>${D.GEM[p][0]} · ${D.GEM[p][1]}</b><p>${why}: ${pn(p)}.${bad.length ? ` ${PN[p][0]} also rules the ${bad.map(ORD).join(" and ")} house, so ask a pundit before wearing it.` : ""}</p><p class="why">${D.GEMNOTE[p]}</p></div>`;
+    return `<div class="yc"><b>${D.GEM[p][0]}</b><span class="yh">${D.GEM[p][1]}</span><p>${why}: ${pn(p)}.${bad.length ? ` ${PN[p][0]} also rules the ${bad.map(ORD).join(" and ")} house, so ask a pundit before wearing it.` : ""}</p><p class="why">${D.GEMNOTE[p]}</p></div>`;
   }).join("");
   const arc = (x, a, b) => ((x - a + 360) % 360) < ((b - a + 360) % 360), pos = R.pos, sv = SEVEN.map(k => pos[k].lon);
   const ks = sv.every(x => arc(x, pos.Rahu.lon, pos.Ketu.lon)) || sv.every(x => arc(x, pos.Ketu.lon, pos.Rahu.lon));
@@ -341,7 +342,7 @@ function shareLink(inp) {
 
 let mInp = null;
 function renderMilan() {
-  if (!res || !mInp) { $("milan").innerHTML = `<p class="small">Enter the other person's details and press Match.</p>`; return; }
+  if (!res || !mInp) { $("milan").innerHTML = `<div class="score"><div class="dial">?<small>/36</small></div><p>Add the other person's birth details to see the score, koota by koota.</p></div>`; return; }
   let other;
   try { other = compute(mInp, 0); } catch (e) { $("milan").textContent = "Could not calculate the second chart."; return; }
   const meBoy = $("m-role").value === "boy", boy = meBoy ? res : other, girl = meBoy ? other : res;
@@ -396,7 +397,7 @@ $("b-link").addEventListener("click", async () => {
   setTimeout(() => { $("b-link").textContent = "Copy link"; }, 1800);
 });
 $("b-pdf").addEventListener("click", () => window.print());
-$("f").addEventListener("submit", e => { e.preventDefault(); const x = readForm(); if (!x.date || !x.time) return; start(x); try { localStorage.setItem("kundali.last", JSON.stringify(x)); } catch (err) {} history.replaceState(null, "", location.pathname); });
+$("f").addEventListener("submit", e => { e.preventDefault(); const x = readForm(); if (!x.date || !x.time) return; start(x); try { localStorage.setItem("kundali.last", JSON.stringify(x)); } catch (err) {} history.replaceState(null, "", location.pathname); $("summary").scrollIntoView({behavior: "smooth"}); });
 $("mf").addEventListener("submit", e => { e.preventDefault(); mInp = {name: $("m-name").value.trim(), date: $("m-date").value, time: $("m-time").value, city: +$("m-city").value}; renderMilan(); });
 $("m-saved").addEventListener("change", () => { const x = loadSaved()[+$("m-saved").value]; if (!x) return; $("m-name").value = x.name || ""; $("m-date").value = x.date; $("m-time").value = x.time; $("m-city").value = x.city; mInp = x; renderMilan(); });
 $("m-role").addEventListener("change", renderMilan);
@@ -455,6 +456,10 @@ async function png() {
   }, "image/png");
 }
 $("b-png").addEventListener("click", png);
+const navLinks = [...document.querySelectorAll(".links a")];
+const spy = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) navLinks.forEach(a => { const on = a.getAttribute("href") === "#" + e.target.id; a.setAttribute("aria-current", on); if (on) a.parentElement.scrollLeft = a.offsetLeft - 24; }); }), {rootMargin: "-45% 0px -50% 0px"});
+navLinks.forEach(a => { const t = document.querySelector(a.getAttribute("href")); if (t) spy.observe(t); });
+document.addEventListener("click", e => { const m = document.querySelector(".more[open]"); if (m && !m.contains(e.target)) m.open = false; });
 
 function fromHash() {
   const q = new URLSearchParams(location.hash.slice(1));
