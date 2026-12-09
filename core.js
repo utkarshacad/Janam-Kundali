@@ -1,0 +1,94 @@
+var Jyotish = (function (A) {
+  var R = Math.PI / 180;
+  var norm = function (x) { x %= 360; return x < 0 ? x + 360 : x; };
+  var NAK_DY = { Ketu: 7, Venus: 20, Sun: 6, Moon: 10, Mars: 7, Rahu: 18, Jupiter: 16, Saturn: 19, Mercury: 17 };
+  var DL = ['Ketu', 'Venus', 'Sun', 'Moon', 'Mars', 'Rahu', 'Jupiter', 'Saturn', 'Mercury'];
+  var YEAR = 365.25 * 86400000;
+  function ayan(t) {
+    var T = t.tt / 36525;
+    return 23.85709235172507 + 1.3968879573368689 * T + 0.00030709105543503504 * T * T + 3.19199e-9 * T * T * T;
+  }
+  function ectLon(body, t) {
+    var v = A.GeoVector(body, t, true);
+    var w = A.RotateVector(A.Rotation_EQJ_ECT(t), v);
+    return norm(Math.atan2(w.y, w.x) / R);
+  }
+  function positions(date, lat, lon) {
+    var t = A.MakeTime(date);
+    var tilt = A.e_tilt(t);
+    var dpsi = tilt.dpsi / 3600;
+    var a = ayan(t);
+    var off = a + dpsi;
+    var out = {};
+    var dt = 1 / 24;
+    var t2 = A.MakeTime(new Date(date.getTime() + 3600000));
+    ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'].forEach(function (b) {
+      var l1 = b === 'Moon' ? A.EclipticGeoMoon(t).lon : ectLon(b, t);
+      var l2 = b === 'Moon' ? A.EclipticGeoMoon(t2).lon : ectLon(b, t2);
+      var sp = ((l2 - l1 + 540) % 360) - 180;
+      out[b] = { lon: norm(l1 - off), speed: sp / dt };
+    });
+    var T = t.tt / 36525;
+    var node = 125.04452 - 1934.136261 * T + 0.0020708 * T * T + T * T * T / 450000;
+    out.Rahu = { lon: norm(node - a), speed: -0.053 };
+    out.Ketu = { lon: norm(node - a + 180), speed: -0.053 };
+    out.Lagna = { lon: ascendant(t, lat, lon, tilt, off), speed: 0 };
+    return out;
+  }
+  function ascendant(t, lat, lon, tilt, off) {
+    tilt = tilt || A.e_tilt(t);
+    if (off === undefined) off = ayan(t) + tilt.dpsi / 3600;
+    var ramc = norm(A.SiderealTime(t) * 15 + lon) * R;
+    var e = tilt.tobl * R, f = lat * R;
+    var asc = Math.atan2(Math.cos(ramc), -(Math.sin(ramc) * Math.cos(e) + Math.tan(f) * Math.sin(e))) / R;
+    return norm(asc - off);
+  }
+  function lagnaWindow(date, lat, lon) {
+    var s0 = Math.floor(ascendant(A.MakeTime(date), lat, lon) / 30);
+    var find = function (dir) {
+      for (var m = 1; m <= 240; m++) {
+        var d = new Date(date.getTime() + dir * m * 60000);
+        if (Math.floor(ascendant(A.MakeTime(d), lat, lon) / 30) !== s0) return new Date(date.getTime() + dir * (m - 1) * 60000 + (dir > 0 ? 60000 : 0));
+      }
+      return null;
+    };
+    return { start: find(-1), end: find(1) };
+  }
+  function navamsa(lon) {
+    var s = Math.floor(lon / 30), part = Math.floor((lon % 30) / (30 / 9));
+    var first = [s, (s + 8) % 12, (s + 4) % 12][s % 3];
+    return (first + part) % 12;
+  }
+  function dashas(birth, moonLon) {
+    var L = 360 / 27, n = Math.floor(moonLon / L), done = (moonLon % L) / L, i0 = n % 9;
+    var start = birth.getTime() - done * NAK_DY[DL[i0]] * YEAR, list = [];
+    for (var k = 0; k < 10; k++) {
+      var lord = DL[(i0 + k) % 9], end = start + NAK_DY[lord] * YEAR, ads = [], as = start;
+      var j0 = DL.indexOf(lord);
+      for (var j = 0; j < 9; j++) {
+        var al = DL[(j0 + j) % 9], ae = as + NAK_DY[lord] * NAK_DY[al] / 120 * YEAR;
+        ads.push({ lord: al, start: new Date(as), end: new Date(ae) }); as = ae;
+      }
+      list.push({ lord: lord, start: new Date(Math.max(start, birth.getTime())), end: new Date(end), ads: ads });
+      start = end;
+    }
+    return list;
+  }
+  function saturnSign(date) {
+    var t = A.MakeTime(date);
+    return Math.floor(norm(ectLon('Saturn', t) - ayan(t) - A.e_tilt(t).dpsi / 3600) / 30);
+  }
+  function sadeSati(moonSign, from) {
+    var rel = function (d) { return (saturnSign(d) - moonSign + 12) % 12; };
+    var inSS = function (r) { return r === 11 || r === 0 || r === 1; };
+    var now = rel(from), step = 86400000 * 5, d = from.getTime(), lim = d + 40 * YEAR;
+    if (inSS(now)) {
+      while (d < lim && rel(new Date(d)) !== 2) d += step;
+      return { active: true, phase: now === 11 ? 1 : now === 0 ? 2 : 3, until: new Date(d) };
+    }
+    while (d < lim && !inSS(rel(new Date(d)))) d += step;
+    return { active: false, next: new Date(d) };
+  }
+  return { positions: positions, lagnaWindow: lagnaWindow, navamsa: navamsa, dashas: dashas, sadeSati: sadeSati, DL: DL };
+})(typeof Astronomy !== 'undefined' ? Astronomy : require('astronomy-engine'));
+if (typeof module !== 'undefined') module.exports = Jyotish;

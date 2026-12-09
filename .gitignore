@@ -1,0 +1,4 @@
+node_modules/
+package*.json
+test.js
+cmp.js
