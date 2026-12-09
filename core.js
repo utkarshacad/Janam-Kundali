@@ -59,6 +59,43 @@ var Jyotish = (function (A) {
     var first = [s, (s + 8) % 12, (s + 4) % 12][s % 3];
     return (first + part) % 12;
   }
+
+  function varga(lon, n) {
+    var s = Math.floor(lon / 30), d = lon % 30, p = Math.floor(d / (30 / n)), odd = s % 2 === 0, q = s % 3, el = s % 4;
+    switch (n) {
+      case 1: return s;
+      case 2: return odd ? (d < 15 ? 4 : 3) : (d < 15 ? 3 : 4);
+      case 3: return (s + 4 * p) % 12;
+      case 4: return (s + 3 * p) % 12;
+      case 7: return ((odd ? s : s + 6) + p) % 12;
+      case 9: return navamsa(lon);
+      case 10: return ((odd ? s : s + 8) + p) % 12;
+      case 12: return (s + p) % 12;
+      case 16: return ([0, 4, 8][q] + p) % 12;
+      case 20: return ([0, 8, 4][q] + p) % 12;
+      case 24: return ((odd ? 4 : 3) + p) % 12;
+      case 27: return ([0, 3, 6, 9][el] + p) % 12;
+      case 30:
+        if (odd) return d < 5 ? 0 : d < 10 ? 10 : d < 18 ? 8 : d < 25 ? 2 : 6;
+        return d < 5 ? 1 : d < 12 ? 5 : d < 20 ? 11 : d < 25 ? 9 : 7;
+      case 40: return ((odd ? 0 : 6) + p) % 12;
+      case 45: return ([0, 4, 8][q] + p) % 12;
+      case 60: return (s + p) % 12;
+    }
+    return s;
+  }
+  function panchang(pos, birth, lat, lon) {
+    var el = norm(pos.Moon.lon - pos.Sun.lon);
+    var tithi = Math.floor(el / 12), yoga = Math.floor(norm(pos.Moon.lon + pos.Sun.lon) / (360 / 27)), k = Math.floor(el / 6);
+    var ist = new Date(birth.getTime() + 19800000);
+    var y = ist.getUTCFullYear(), m = ist.getUTCMonth(), d = ist.getUTCDate();
+    var mid = new Date(Date.UTC(y, m, d) - 19800000);
+    var rise = null;
+    try { var r = A.SearchRiseSet(A.Body.Sun, new A.Observer(lat, lon, 0), +1, mid, 1); rise = r ? r.date : null; } catch (e) {}
+    var wd = new Date(Date.UTC(y, m, d)).getUTCDay();
+    if (rise && birth < rise) wd = (wd + 6) % 7;
+    return { tithi: tithi, paksha: tithi < 15 ? 0 : 1, yoga: yoga, karana: k === 0 ? 10 : k >= 57 ? 7 + (k - 57) : (k - 1) % 7, vaar: wd, sunrise: rise };
+  }
   function dashas(birth, moonLon) {
     var L = 360 / 27, n = Math.floor(moonLon / L), done = (moonLon % L) / L, i0 = n % 9;
     var start = birth.getTime() - done * NAK_DY[DL[i0]] * YEAR, list = [];
@@ -89,6 +126,6 @@ var Jyotish = (function (A) {
     while (d < lim && !inSS(rel(new Date(d)))) d += step;
     return { active: false, next: new Date(d) };
   }
-  return { positions: positions, lagnaWindow: lagnaWindow, navamsa: navamsa, dashas: dashas, sadeSati: sadeSati, DL: DL };
+  return { varga: varga, panchang: panchang, positions: positions, lagnaWindow: lagnaWindow, navamsa: navamsa, dashas: dashas, sadeSati: sadeSati, DL: DL };
 })(typeof Astronomy !== 'undefined' ? Astronomy : require('astronomy-engine'));
 if (typeof module !== 'undefined') module.exports = Jyotish;

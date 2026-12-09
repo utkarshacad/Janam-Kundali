@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Janam Kundali</title>
-<meta name="description" content="Free Vedic birth chart (Janam Kundali) maker in English and Hindi: North Indian D1 and Navamsa charts, planets, nakshatra, Vimshottari dasha, doshas and rudraksha suggestions, with PNG download.">
+<meta name="description" content="Free Vedic birth chart (Janam Kundali) maker in English and Hindi: North Indian D1, Navamsa, Moon and all divisional charts, yogas, Panchang, name letter, dashas, doshas, rudraksha and gemstones, Kundali Milan, PNG, PDF and WhatsApp sharing.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Hind:wght@400;500;600&display=swap" rel="stylesheet">
@@ -92,19 +92,35 @@ input:focus,select:focus,button:focus-visible{outline:3px solid #ffd77a;outline-
 <div><h2 id="r-title"></h2><p class="sub" id="r-sub"></p></div>
 <div class="acts">
 <button class="btn solid" type="button" id="b-png">Download PNG</button>
+<button class="btn" type="button" id="b-pdf">Print / PDF</button>
+<a class="btn wa" id="b-wa" href="#" target="_blank" rel="noopener">WhatsApp</a>
+<button class="btn" type="button" id="b-link">Copy link</button>
 <button class="btn" type="button" id="b-save">Save chart</button>
 </div>
 </div>
 <div class="facts" id="facts"></div>
 <div class="charts">
-<div class="chart"><h3>Lagna chart (D1) · लग्न कुंडली</h3><p>Your main birth chart: where every planet sat at birth.</p><div id="c-d1"></div></div>
-<div class="chart"><h3>Navamsa (D9) · नवांश कुंडली</h3><p>A finer chart used for marriage and planet strength.</p><div id="c-d9"></div></div>
+<div class="chart"><h3>Lagna chart (D1) · लग्न कुंडली</h3><p>The main birth chart: where every planet sat at birth. Read first, always.</p><div id="c-d1"></div></div>
+<div class="chart"><label class="pick"><span class="sr">Choose chart</span><select id="sel-chart"></select></label><p id="c-about"></p><div id="c-d2"></div></div>
 </div>
-<p class="warn" id="win"></p>
+<div class="warn">
+<p id="win"></p>
+<div class="slide"><label for="slider">Try another birth time · समय बदलें</label>
+<input type="range" id="slider" min="-90" max="90" step="1" value="0">
+<div class="srow"><span id="slider-v"></span><button type="button" class="btn small-btn" id="slider-reset">Reset</button></div></div>
+</div>
 </section>
 
 <style>
-.cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;padding:18px 0 40px}
+.pick select{height:44px;font-family:"Rozha One",Georgia,serif;font-size:20px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:0 10px;width:100%}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.slide{margin-top:12px;display:grid;gap:6px}
+.slide label{font-weight:600;color:var(--ink);font-size:16px}
+input[type=range]{width:100%;height:32px;accent-color:var(--red);background:none;border:0;padding:0}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.small-btn{min-height:36px;font-size:14px}
+.wa{display:inline-flex;align-items:center;text-decoration:none;border-color:#1f8f4e;color:#1f8f4e}
+.cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;padding:18px 0 10px}
 .sec{margin-bottom:28px}
 .sec h2{font-size:28px;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid var(--gold)}
 .scroll{overflow-x:auto}
@@ -117,35 +133,97 @@ td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
 .now td{background:var(--goldbg)}
 .cards{display:grid;gap:10px}
 .card{border:1px solid var(--line);border-left:6px solid var(--red);border-radius:0;padding:12px 14px;background:var(--paper)}
+.card.ok{border-left-color:var(--gold)}
 .card b{font-family:"Rozha One",Georgia,serif;font-weight:400;font-size:20px}
 .card p{margin:4px 0 0;font-size:15px}
+.card .why{color:var(--soft);font-size:14px}
 .dos li{margin-bottom:8px}
+details{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--paper)}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+details .card{margin-top:10px;background:var(--bg)}
 .saved{display:flex;flex-wrap:wrap;gap:8px}
 .chip{display:flex;align-items:center;border:1px solid var(--line);border-radius:999px;background:var(--paper)}
 .chip button{background:none;border:0;color:var(--ink);padding:8px 12px;min-height:40px;cursor:pointer}
 .chip .x{color:var(--soft);padding-left:4px}
 .small{font-size:13px;color:var(--soft)}
+.pg dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}
+.pg dt{color:var(--soft);font-size:14px}
+.pg dd{margin:0}
 @media(max-width:860px){.cols{grid-template-columns:1fr}}
 @media(max-width:600px){table{font-size:14px}th,td{padding:6px 4px}}
 </style>
 <div class="cols">
 <div>
 <section class="sec"><h2>Planets · ग्रह</h2><div class="scroll"><table id="t-pl"></table></div></section>
+<section class="sec"><h2>Yogas · योग</h2><p class="small">Combinations found in this chart, with what tradition says about each.</p><div class="cards" id="yogas"></div>
+<details><summary>All yogas this app checks · सभी योग</summary><div id="yogas-all"></div></details></section>
 <section class="sec"><h2>Dashas · विंशोत्तरी दशा</h2><div class="scroll"><table id="t-md"></table></div>
 <h3 style="font-size:20px;margin:18px 0 6px" id="ad-h"></h3><div class="scroll"><table id="t-ad"></table></div></section>
 </div>
 <div>
-<section class="sec"><h2>Rudraksha · रुद्राक्ष</h2><div class="cards" id="rud"></div>
-<p class="small">These follow traditional jyotish rules. There is no scientific evidence that they work.</p></section>
+<section class="sec pg"><h2>Birth Panchang · जन्म पंचांग</h2><dl id="panchang"></dl></section>
+<section class="sec"><h2>Rudraksha · रुद्राक्ष</h2><div class="cards" id="rud"></div></section>
+<section class="sec"><h2>Gemstones · रत्न</h2><div class="cards" id="gems"></div>
+<p class="small">Tradition treats gems as stronger than rudraksha and warns that a wrong gem can do harm, so pundits usually check the full chart before advising one.</p></section>
 <section class="sec"><h2>Doshas · दोष</h2><ul class="dos" id="dos"></ul></section>
-<section class="sec"><h2>Saved charts · सहेजी कुंडलियाँ</h2><div class="saved" id="saved"></div>
+<section class="sec noprint"><h2>Saved charts · सहेजी कुंडलियाँ</h2><div class="saved" id="saved"></div>
 <p class="small">Saved only in this browser on this device.</p></section>
 </div>
 </div>
+
+<style>
+.milan{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,3vw,28px);margin-bottom:28px}
+.milan h2{font-size:32px}
+.mform{display:grid;grid-template-columns:1fr 1fr .8fr 1.2fr;gap:10px;margin:14px 0}
+.mform label{color:var(--soft)}
+.mform input,.mform select{border-color:var(--line)}
+.mrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;margin:16px 0}
+.dial{font-family:"Rozha One",Georgia,serif;font-size:clamp(44px,8vw,64px);line-height:1;color:var(--red)}
+.dial small{font-size:.4em;color:var(--soft)}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:var(--gold)}
+@media(max-width:760px){.mform{grid-template-columns:1fr 1fr}.mform .w{grid-column:1/-1}}
+</style>
+<section class="milan" id="milan-sec">
+<h2>Kundali Milan · कुंडली मिलान</h2>
+<p class="small">Ashtakoot Gun Milan: the 36-point match used for marriage. The chart above is one person; enter the other below or pick a saved chart.</p>
+<div class="mrow noprint"><label class="pick" style="color:var(--soft)">This chart above is the · ऊपर की कुंडली
+<select id="m-role" style="font-family:Hind,sans-serif;font-size:16px;height:44px"><option value="boy">Groom · वर</option><option value="girl">Bride · वधू</option></select></label>
+<label style="color:var(--soft)">Fill from saved · सहेजी से <select id="m-saved" style="height:44px"></select></label></div>
+<form class="mform noprint" id="mf">
+<label class="w">Name · नाम<input id="m-name" autocomplete="off"></label>
+<label>Date · तिथि<input id="m-date" type="date" required></label>
+<label>Time · समय<input id="m-time" type="time" required></label>
+<label class="w">City · स्थान<select id="m-city"></select></label>
+<button class="btn solid w" type="submit">Match · मिलान करें</button>
+</form>
+<div id="milan"></div>
+</section>
+
+<section class="sec">
+<h2>All divisional charts · सभी वर्ग कुंडलियाँ</h2>
+<p class="small">Each varga zooms into one area of life. Pick any of them in the chart box above. The higher the number, the faster it changes with birth time.</p>
+<div class="scroll"><table id="t-varga"></table></div>
+</section>
+<section class="printonly" id="print-charts"></section>
+<style>
+.printonly{display:none}
+@media print{
+.band form,.band .note,.lang,.acts,.slide,.noprint,#milan-sec form,footer{display:none!important}
+.band{padding:12px 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.printonly{display:grid;grid-template-columns:1fr 1fr;gap:16px;break-before:page}
+.printonly .chart{break-inside:avoid}
+.sec,.card,table,.milan{break-inside:avoid}
+.cols{grid-template-columns:1fr 1fr}
+body{font-size:13px}
+}
+</style>
 </main>
 <footer class="wrap small" style="padding:0 0 32px">Positions are calculated in your browser with the open-source Astronomy Engine. They match the Swiss Ephemeris to within a fraction of a minute of arc.</footer>
 <script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
 <script src="core.js"></script>
+<script src="data.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

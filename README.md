@@ -10,7 +10,15 @@ Enter a name, date and time of birth (IST) and an Indian city to get:
 - Kaal Sarp, Mangal dosha and Sade Sati checks
 - Rudraksha suggestions by Lagna lord, running mahadasha and Moon-sign lord
 - A birth-time check showing the window in which the Lagna stays the same
-- PNG download, and saved charts kept in the browser
+- Chandra kundali (Moon chart) and all 16 Shodashvarga divisional charts (D2 to D60), with what each one shows
+- 27 classical yogas checked, each explained (Gaja Kesari, Panch Mahapurusha, Raj, Dhana, Vipreet, Neecha Bhanga and more)
+- Birth Panchang: vaar (from sunrise), paksha, tithi, nakshatra, yoga, karana
+- Name letter (naam akshar) from the nakshatra pada
+- Gemstone suggestions for the Lagna, 5th and 9th lords
+- Kundali Milan: Ashtakoot Gun Milan out of 36 with Nadi, Bhakoot and Mangal checks
+- Birth-time slider (±90 minutes) to see what changes if the time is uncertain
+- PNG download, Print / Save as PDF, WhatsApp share and copyable links that reopen a chart
+- Saved charts kept in the browser
 
 ## Method
 
@@ -24,4 +32,5 @@ Rudraksha and dosha notes follow traditional jyotish rules; there is no scientif
 
 - `index.html` – page and styles
 - `core.js` – astronomy and jyotish calculations
+- `data.js` – names, tables and explanations
 - `app.js` – interface, charts and PNG export
