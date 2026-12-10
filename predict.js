@@ -138,13 +138,13 @@ var Predict = (function () {
         md.ads.forEach(function (ad) {
           if (ad.end <= from || ad.start.getTime() > end) return;
           var a = lords.indexOf(ad.lord) >= 0, m = lords.indexOf(md.lord) >= 0;
-          if (a) res.push({md: md.lord, ad: ad.lord, start: ad.start, end: ad.end, both: a && m});
+          if (a) res.push({md: md.lord, ad: ad.lord, start: ad.start, end: ad.end, both: a && m, floor: from});
         });
       });
       res.sort(function (x, y) { return (y.both - x.both) || (x.start - y.start); });
       return res.slice(0, max || 4).sort(function (x, y) { return x.start - y.start; });
     }
-    var winText = function (R, w) { var s0 = w.start > new Date() ? w.start : new Date(); return L(fmtMon(s0) + " to " + fmtMon(w.end) + ", age " + age(R, s0) + (w.both ? " (the strongest)" : ""), fmtMon(s0) + " से " + fmtMon(w.end) + " तक, उम्र " + age(R, s0) + (w.both ? " (सबसे मज़बूत)" : "")); };
+    var winText = function (R, w) { var s0 = new Date(Math.max(w.start, Date.now(), w.floor || 0)); return L(fmtMon(s0) + " to " + fmtMon(w.end) + ", age " + age(R, s0) + (w.both ? " (the strongest)" : ""), fmtMon(s0) + " से " + fmtMon(w.end) + " तक, उम्र " + age(R, s0) + (w.both ? " (सबसे मज़बूत)" : "")); };
     function area(R, A, h, extraLords) {
       var s = (R.lag + h - 1) % 12, Lr = LORD[s], occ = NINE.filter(function (k) { return R.r[k].house === h; });
       var sc = score(R, A, Lr) + (A.sav[s] >= 30 ? 1 : A.sav[s] <= 24 ? -1 : 0);
@@ -171,16 +171,16 @@ var Predict = (function () {
       out.push({id: "career", title: L("Career", "करियर"), hi: "करियर", verdict: verdict(c.sc + (ids.indexOf("raj") >= 0 ? 1 : 0)), paras: cp, wins: cw.map(function (w) { return winText(R, w); }), basis: L("10th lord " + cL + " in the " + ORD(cl.house) + "; D10 Lagna " + SIGN[d10] + "; " + cs + " points in the 10th.", "दसवें का स्वामी " + cL + " " + OH(cl.house) + " भाव में; D10 लग्न " + SIGN[d10] + "; दसवें भाव में " + cs + " अंक।")});
 
       var m = area(R, A, 7, ["Venus"]), ml = R.r[m.L], v = R.r.Venus, d9 = J.varga(R.pos.Lagna.lon, 9), d9s7 = (d9 + 6) % 12, d9L = LORD[d9s7], ven9 = J.varga(R.pos.Venus.lon, 9), mL = name(m.L), sh = name("Venus");
-      var jup7 = J.nextEntry("Jupiter", m.s, now, 4400);
+      var jup7 = J.nextEntry("Jupiter", m.s, new Date(Math.max(now.getTime(), R.birth.getTime() + 21 * YR)), 4400);
       var mp = [L("Your 7th house of marriage is " + SIGN[m.s] + ", ruled by " + mL + ", which sits in your " + ORD(ml.house) + " house" + dg(m.L, ml.s) + ". " + D.MARRY[ml.house], "आपका सातवां भाव (विवाह) " + SIGN[m.s] + " राशि का है, जिसका स्वामी " + mL + " आपके " + OH(ml.house) + " भाव में है" + dg(m.L, ml.s) + "। " + D.MARRY[ml.house])];
       m.occ.forEach(function (k) { mp.push(D.IN7[k]); });
       var v9 = dignity("Venus", ven9), v9s = v9 === "exalted" || v9 === "own sign";
       mp.push(L("Shukra, the natural significator of love, is in " + SIGN[v.s] + " in your " + ORD(v.house) + " house" + dg("Venus", v.s) + ", and in " + SIGN[ven9] + " in the Navamsa" + (v9s ? ", where it is strong, a good sign for married happiness." : v9 === "debilitated" ? ", where it is weak, so love needs patience and maturity." : "."),
         "प्रेम का स्वाभाविक कारक " + sh + " आपके " + OH(v.house) + " भाव में " + SIGN[v.s] + " राशि में है" + dg("Venus", v.s) + ", और नवांश में " + SIGN[ven9] + " राशि में" + (v9s ? ", जहां यह मज़बूत है, जो सुखी वैवाहिक जीवन का अच्छा संकेत है।" : v9 === "debilitated" ? ", जहां यह कमज़ोर है, इसलिए प्रेम में धैर्य और परिपक्वता चाहिए।" : "।")));
       mp.push(L("In the Navamsa, the marriage chart, the 7th house is " + SIGN[d9s7] + ", ruled by " + name(d9L) + ". Tradition reads the spouse's nature from it: " + D.KAR[d9L].theme + ".", "नवांश यानी विवाह की कुंडली में सातवां भाव " + SIGN[d9s7] + " है, जिसका स्वामी " + name(d9L) + " है। परंपरा इससे जीवनसाथी का स्वभाव पढ़ती है: " + D.KAR[d9L].theme + "।"));
-      var manL = [1, 2, 4, 7, 8, 12].indexOf(R.r.Mars.house) >= 0;
+      var manL = [1, 4, 7, 8, 12].indexOf(R.r.Mars.house) >= 0;
       mp.push(L("Your 7th house holds " + A.sav[m.s] + " Ashtakavarga points. " + (manL ? "Mars sits in a manglik house from your Lagna, so matching with a similar chart is traditionally advised." : "There is no Mangal dosha from your Lagna."), "आपके सातवें भाव को " + A.sav[m.s] + " अष्टकवर्ग अंक मिले हैं। " + (manL ? "आपके लग्न से मंगल मांगलिक भाव में है, इसलिए परंपरा मिलती-जुलती कुंडली से मिलान की सलाह देती है।" : "आपके लग्न से मंगल दोष नहीं है।")));
-      var mwr = windows(R, [m.L, "Venus", d9L].concat(m.occ), now, 15, 4), mw = mwr.map(function (w) { return winText(R, w); }), mw0 = mwr.length ? fmtMon(mwr[0].start > now ? mwr[0].start : now) : "";
+      var adult = new Date(R.birth.getTime() + 21 * YR), mFrom = adult > now ? adult : now, mwr = windows(R, [m.L, "Venus", d9L].concat(m.occ), mFrom, 15, 4), mw = mwr.map(function (w) { return winText(R, w); }), mw0 = mwr.length ? fmtMon(mwr[0].start > now ? mwr[0].start : now) : "";
       var first = D.MARRY[ml.house].split(";")[0].replace(/[.।]$/, "");
       mp.unshift(L("In short: " + (function (t) { return t.charAt(0).toLowerCase() + t.slice(1); })(first.split(",")[0]) + (mwr.length ? ". The stretch from " + mw0 + (jup7 ? ", when Jupiter also moves into your house of marriage in " + fmtMon(jup7) : "") + ", is the next strong window for commitment." : "."),
         "संक्षेप में: " + first + (mwr.length ? "। " + mw0 + " से शुरू होने वाला समय" + (jup7 ? ", जब गुरु भी " + fmtMon(jup7) + " में आपके विवाह भाव में आएगा," : "") + " विवाह के लिए अगला मज़बूत समय है।" : "।")));
