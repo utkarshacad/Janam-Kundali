@@ -111,6 +111,7 @@ input:hover,select:hover{border-color:var(--soft)}
 <label class="w"><span data-hi="जन्म का शहर">Birth city · जन्म स्थान</span><select id="in-city"></select></label>
 <button class="btn primary" type="submit"><span data-hi="मेरी कुंडली बनाएं">Make my chart · कुंडली बनाएं</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 </form>
+<div class="savedbox"><h3 data-hi="सहेजी कुंडलियां">Saved charts</h3><div class="saved" id="saved"></div><p class="small" data-hi="सिर्फ़ इसी ब्राउज़र में सहेजी गई। किसी नाम पर टैप करें और उसकी कुंडली खुल जाएगी।">Saved only in this browser. Tap a name to open that chart.</p></div>
 <p class="fine" data-hi="लाहिड़ी अयनांश, जैसा ज़्यादातर भारतीय पंडित इस्तेमाल करते हैं। गणना आपके ही फ़ोन या कंप्यूटर पर होती है; कुछ भी कहीं भेजा नहीं जाता।">Lahiri ayanamsa, as most Indian pundits use. Calculated on your device; nothing is sent anywhere.</p>
 </div>
 <div class="art" aria-hidden="true">
@@ -682,7 +683,6 @@ td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
 <div class="fgrid">
 <div><a class="logo" href="#start"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="6" fill="var(--blush)" stroke="var(--red)" stroke-width="1.6"/><path d="M16 3 29 16 16 29 3 16Z M3 3 29 29 M29 3 3 29" fill="none" stroke="var(--red)" stroke-width="1.3"/></svg><span data-hi="जन्म कुंडली">Janam Kundali</span></a>
 <p class="small" data-hi="लाहिड़ी अयनांश, पूर्ण-राशि भाव, मध्यम राहु। ग्रहों की स्थिति ओपन-सोर्स Astronomy Engine से, जो स्विस एफ़ेमेरिस से एक कला के अंश तक मेल खाती है। उपाय और फलादेश परंपरा के नियमों पर हैं, वैज्ञानिक रूप से सिद्ध नहीं।">Lahiri ayanamsa, whole-sign houses, mean Rahu. Positions from the open-source Astronomy Engine, matching the Swiss Ephemeris to a fraction of an arc-minute. Remedies and readings follow traditional rules and are not scientifically proven.</p></div>
-<div><h3 data-hi="सहेजी कुंडलियां">Saved charts · सहेजी कुंडलियाँ</h3><div class="saved" id="saved"></div><p class="small" data-hi="सिर्फ़ इसी ब्राउज़र में सहेजी गई।">Saved only in this browser.</p></div>
 </div>
 </div>
 </footer>
@@ -691,10 +691,14 @@ td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
 .foot .logo,.foot h3{color:var(--bg)}
 .foot h3{font-size:28px;margin-bottom:12px}
 .foot .small{color:color-mix(in srgb,var(--bg) 72%,transparent)}
-.fgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
+.fgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:40px}
 .saved{display:flex;flex-wrap:wrap;gap:8px}
-.chip{display:flex;align-items:center;border:1px solid color-mix(in srgb,var(--bg) 30%,transparent);border-radius:999px}
-.chip button{background:none;border:0;color:var(--bg);padding:8px 12px;min-height:40px;cursor:pointer}
+.savedbox{margin-top:18px;background:var(--paper);border-radius:22px;padding:16px 18px}
+.savedbox h3{font-family:var(--disp);font-weight:400;font-size:24px;margin:0 0 10px}
+.savedbox .small{margin:10px 0 0}
+.chip{display:flex;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:999px}
+.chip button{background:none;border:0;color:var(--ink);padding:8px 12px;min-height:40px;cursor:pointer;font-size:15px}
+.chip button:hover{color:var(--red)}
 .chip .x{padding-left:4px;opacity:.7}
 .printonly{display:none}
 @media(max-width:760px){.fgrid{grid-template-columns:1fr}}
@@ -707,15 +711,15 @@ body{font-size:13px}
 }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
-<script src="core.js?v=1796932586"></script>
-<script src="data.js?v=1796932586"></script>
-<script src="rp.js?v=1796932586"></script>
-<script src="rp-hi.js?v=1796932586"></script>
-<script src="hi.js?v=1796932586"></script>
-<script src="predict.js?v=1796932586"></script>
-<script src="art.js?v=1796932586"></script>
+<script src="core.js?v=1796933324"></script>
+<script src="data.js?v=1796933324"></script>
+<script src="rp.js?v=1796933324"></script>
+<script src="rp-hi.js?v=1796933324"></script>
+<script src="hi.js?v=1796933324"></script>
+<script src="predict.js?v=1796933324"></script>
+<script src="art.js?v=1796933324"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.27/dist/lenis.min.js"></script>
-<script src="story.js?v=1796932586"></script>
-<script src="app.js?v=1796932586"></script>
+<script src="story.js?v=1796933324"></script>
+<script src="app.js?v=1796933324"></script>
 </body>
 </html>

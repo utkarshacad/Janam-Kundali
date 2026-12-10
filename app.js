@@ -657,13 +657,13 @@ const KEY = "kundali.saved.v1";
 const loadSaved = () => { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { return []; } };
 const storeSaved = a => { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} };
 function drawSaved() {
-  const a = loadSaved(), un = L("Unnamed", "बिना नाम");
-  $("saved").innerHTML = a.length ? a.map((x, i) => `<span class="chip"><button type="button" data-open="${i}">${esc(x.name || un)} · ${esc(x.date)}</button><button type="button" class="x" data-del="${i}" aria-label="${L("Remove", "हटाएं")} ${esc(x.name)}">✕</button></span>`).join("") : `<span class="small">${L("No saved charts yet. Make one and press Save chart.", "अभी कोई कुंडली सहेजी नहीं गई। कुंडली बनाकर ‘कुंडली सहेजें’ दबाएं।")}</span>`;
+  const a = loadSaved(), un = L("Unnamed", "बिना नाम"), dd = d => { const [y, m, x] = (d || "").split("-").map(Number); return y ? `${x} ${MON[m - 1]} ${y}` : d; };
+  $("saved").innerHTML = a.length ? a.map((x, i) => `<span class="chip"><button type="button" data-open="${i}">${esc(x.name || un)} · ${esc(dd(x.date))}</button><button type="button" class="x" data-del="${i}" aria-label="${L("Remove", "हटाएं")} ${esc(x.name)}">✕</button></span>`).join("") : `<span class="small">${L("No saved charts yet. Make one and press Save chart.", "अभी कोई कुंडली सहेजी नहीं गई। कुंडली बनाकर ‘कुंडली सहेजें’ दबाएं।")}</span>`;
   $("m-saved").innerHTML = `<option value="">${L("Choose…", "चुनें…")}</option>` + a.map((x, i) => `<option value="${i}">${esc(x.name || un)} · ${esc(x.date)}</option>`).join("");
 }
 $("saved").addEventListener("click", e => {
   const o = e.target.closest("[data-open]"), d = e.target.closest("[data-del]"), a = loadSaved();
-  if (o) { const x = a[+o.dataset.open]; fillForm(x); start(x); Story.goTo(document.body, 0); }
+  if (o) { const x = a[+o.dataset.open]; fillForm(x); start(x); try { localStorage.setItem("kundali.last", JSON.stringify(x)); } catch (e) {} Story.goTo($("summary")); }
   if (d) { a.splice(+d.dataset.del, 1); storeSaved(a); drawSaved(); }
 });
 const flash = (id, en, hi, backEn, backHi, ms) => { $(id).textContent = L(en, hi); setTimeout(() => { $(id).textContent = L(backEn, backHi); }, ms); };
