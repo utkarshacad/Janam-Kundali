@@ -57,7 +57,7 @@ button,input,select{font:inherit;font-size:16px}
 <div class="wrap">
 <a class="logo" href="#start"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="6" fill="var(--blush)" stroke="var(--red)" stroke-width="1.6"/><path d="M16 3 29 16 16 29 3 16Z M3 3 29 29 M29 3 3 29" fill="none" stroke="var(--red)" stroke-width="1.3"/></svg><span data-hi="जन्म कुंडली">Janam Kundali</span></a>
 <nav class="links" aria-label="Sections">
-<a href="#summary" data-hi="सारांश">Overview</a><a href="#now" data-hi="अभी">Now</a><a href="#life" data-hi="जीवन">Life</a><a href="#report" data-hi="फलादेश">Report</a><a href="#dashas" data-hi="दशा">Dashas</a><a href="#transits" data-hi="गोचर">Transits</a><a href="#charts" data-hi="कुंडलियां">Charts</a><a href="#planets" data-hi="ग्रह">Planets</a><a href="#yogas-sec" data-hi="योग">Yogas</a><a href="#remedies" data-hi="उपाय">Remedies</a><a href="#charts" data-milan data-hi="मिलान">Milan</a><a href="#library" data-hi="सभी कुंडलियां">All charts</a>
+<a href="#summary" data-hi="सारांश">Overview</a><a href="#now" data-hi="अभी">Now</a><a href="#report" data-hi="फलादेश">Report</a><a href="#dashas" data-hi="दशा">Dashas</a><a href="#transits" data-hi="गोचर">Transits</a><a href="#charts" data-hi="कुंडलियां">Charts</a><a href="#planets" data-hi="ग्रह">Planets</a><a href="#yogas-sec" data-hi="योग">Yogas</a><a href="#remedies" data-hi="उपाय">Remedies</a><a href="#charts" data-milan data-hi="मिलान">Milan</a><a href="#library" data-hi="सभी कुंडलियां">All charts</a>
 </nav>
 <div class="lang" role="group" aria-label="Language · भाषा">
 <button type="button" id="lang-en" aria-pressed="true">EN</button>
@@ -330,13 +330,6 @@ input[type=range]{height:30px;accent-color:var(--red);border:0;background:none;p
 @media (prefers-reduced-motion:reduce){.art.reveal .ink *{stroke-dashoffset:0}.art.reveal .blob{transform:none;opacity:1}}
 </style>
 
-<section class="band g-white" id="life" aria-labelledby="h-life">
-<div class="wrap">
-<div class="sh"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M8 50h44M14 50V30M26 50V20M38 50V26M50 50V12"/><path d="M10 24 24 12l12 8 16-14"/></svg>
-<div><h2 id="h-life" data-hi="करियर, विवाह और पैसा">Career, marriage and money <span class="h">जीवन के क्षेत्र</span></h2><p class="dek" data-hi="हर फलादेश मुख्य भाव, उसके स्वामी, सही वर्ग कुंडली, अष्टकवर्ग अंक और आपके योगों को तौलता है, फिर आगे के सबसे अहम समय बताता है।">Each reading weighs the key house, its lord, the right divisional chart, Ashtakavarga points and your yogas, then names the periods ahead that matter most.</p></div></div>
-<div class="lgrid" id="life-cards"></div>
-</div>
-</section>
 
 <style>
 .lc{display:flow-root}
@@ -462,6 +455,35 @@ button.tr:hover{background:var(--bg)}
 .soon b{display:block;font-size:14px;margin-bottom:4px}
 .soon p{margin:0 0 6px}
 .soon ul{margin:0;padding-left:20px}
+.yc.yb{text-align:left;font:inherit;color:inherit;border:0;cursor:pointer;display:block;width:100%;transition:transform .18s,box-shadow .18s}
+.yc.yb:hover{transform:translateY(-2px);box-shadow:0 8px 24px -16px color-mix(in srgb,var(--ink) 40%,transparent)}
+.more-link{display:inline-block;margin-top:8px;color:var(--red);font-weight:600;font-size:15px}
+.dlg.pop{background:var(--paper);max-width:760px}
+.pop h2{font-family:var(--disp);font-weight:400;font-size:clamp(34px,4vw,48px);line-height:1.05;margin:4px 0 10px}
+.pop h2 .h{font-family:var(--hi);font-size:.5em;color:var(--red);margin-left:8px}
+.pop h3{font-size:18px;font-weight:600;margin:20px 0 6px;font-family:inherit}
+.pop p,.pop li{font-size:17px;line-height:1.65}
+.pop .pop-kick{margin:0;font-size:14px;font-weight:600;color:var(--red)}
+.pop .rlead{font-family:var(--disp);font-size:22px;line-height:1.45}
+.pop-art{float:right;width:min(34%,170px);margin:0 0 10px 18px;shape-outside:circle(50%)}
+.pop-art .art{width:100%;height:auto}
+.rgrid-h{font-family:var(--disp);font-weight:400;font-size:clamp(28px,3vw,40px);margin:34px 0 2px}
+.rgrid-s{margin:0 0 16px}
+.rcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.rcard{text-align:left;font:inherit;color:inherit;border:0;background:var(--paper);border-radius:24px;padding:18px;cursor:pointer;display:grid;align-content:start;gap:6px;transition:transform .18s,box-shadow .18s}
+.rcard:hover{transform:translateY(-3px);box-shadow:0 10px 28px -18px color-mix(in srgb,var(--ink) 45%,transparent)}
+.rcard .art{width:96px;height:96px}
+.rcard b{font-family:var(--disp);font-weight:400;font-size:28px;line-height:1.1}
+.rcard .tone{justify-self:start;margin:0}
+.rcard p{margin:0;font-size:15.5px;color:var(--soft)}
+.mdstory p{margin:0 0 12px}
+details.ad{cursor:pointer}
+details.ad summary{list-style:none}
+details.ad summary::-webkit-details-marker{display:none}
+details.ad summary p{margin:6px 0 0}
+details.ad summary header::after{content:"+";margin-left:auto;font-size:20px;line-height:1;color:var(--red);font-weight:600}
+details.ad[open] summary header::after{content:"–"}
+details.ad > p{margin:10px 0 0;font-size:15.5px}
 .rtoc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
 .rtoc a{background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:15px;font-weight:500;color:var(--ink);text-decoration:none}
 .rtoc a:hover{background:var(--butter)}
@@ -658,6 +680,10 @@ td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
 <style>.vtable tbody tr{cursor:pointer;transition:background .2s}.vtable tbody tr:hover{background:var(--butter)}.vd{display:inline-block;padding:2px 12px;border-radius:999px;font-size:14px;font-weight:600;white-space:nowrap}.vd.g{background:var(--mint)}.vd.m{background:var(--butter)}.vd.b{background:var(--blush)}</style>
 <section class="printonly" id="print-charts"></section>
 </main>
+<dialog class="dlg pop" id="pop" aria-label="Details" data-lenis-prevent>
+<button type="button" class="dlg-x" id="pop-x" aria-label="Close · बंद करें">✕</button>
+<div id="pop-body"></div>
+</dialog>
 <dialog class="dlg" id="milan-dlg" aria-labelledby="h-milan" data-lenis-prevent>
 <button type="button" class="dlg-x" id="milan-x" aria-label="Close · बंद करें">✕</button>
 <div class="sh"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="23" cy="34" r="14"/><circle cx="37" cy="34" r="14"/><path d="M30 8l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6-4.5-4 6-1Z"/></svg>
@@ -711,15 +737,16 @@ body{font-size:13px}
 }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
-<script src="core.js?v=1796933324"></script>
-<script src="data.js?v=1796933324"></script>
-<script src="rp.js?v=1796933324"></script>
-<script src="rp-hi.js?v=1796933324"></script>
-<script src="hi.js?v=1796933324"></script>
-<script src="predict.js?v=1796933324"></script>
-<script src="art.js?v=1796933324"></script>
+<script src="core.js?v=1796934553"></script>
+<script src="data.js?v=1796934553"></script>
+<script src="rp.js?v=1796934553"></script>
+<script src="rp-hi.js?v=1796934553"></script>
+<script src="ydet.js?v=1796934553"></script>
+<script src="hi.js?v=1796934553"></script>
+<script src="predict.js?v=1796934553"></script>
+<script src="art.js?v=1796934553"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.27/dist/lenis.min.js"></script>
-<script src="story.js?v=1796933324"></script>
-<script src="app.js?v=1796933324"></script>
+<script src="story.js?v=1796934553"></script>
+<script src="app.js?v=1796934553"></script>
 </body>
 </html>

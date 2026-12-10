@@ -361,7 +361,8 @@ function render() {
     R.rows.map(x => `<tr><td>${pname(x.k)}</td><td>${hiOn() ? SIGN_HI[x.s] : `${SIGN_RO[x.s]}<span class="hi">${SIGN_HI[x.s]}</span>`}</td><td class="n">${deg(x.l)}</td><td class="n">${x.house}</td><td>${hiOn() ? `${NAK_HI[x.nk]} ${x.pada}` : `${NAK_RO[x.nk]} ${x.pada}<span class="hi">${NAK_HI[x.nk]}</span>`}</td><td>${x.tags.map(t => `<span class="tag">${TAG[t][hiOn() ? 1 : 0]}</span>`).join("")}</td></tr>`).join("") + "</tbody>";
   const yg = yogas(R), ids = new Set(yg.map(y => y.id));
   renderPredictions(R, yg);
-  $("yogas").innerHTML = yg.length ? yg.map(y => { const Y = D.YOGAS[y.id]; return `<div class="yc${["kemadruma","grahan","chandal","shakata"].includes(y.id) ? " warn" : ""}"><b>${esc(Y[0])}</b><span class="yh">${Y[1]}</span><p>${esc(y.detail)}</p><p class="why">${esc(Y[2])}</p></div>`; }).join("") : `<p class="small">${L("No major yogas found.", "कोई बड़ा योग नहीं मिला।")}</p>`;
+  R.yg = yg;
+  $("yogas").innerHTML = yg.length ? yg.map((y, i) => { const Y = D.YOGAS[y.id]; return `<button type="button" class="yc yb${["kemadruma","grahan","chandal","shakata"].includes(y.id) ? " warn" : ""}" data-yoga="${i}"><b>${esc(Y[0])}</b><span class="yh">${Y[1]}</span><p>${esc(y.detail)}</p><span class="more-link">${L("What this means for you", "आपके लिए इसका मतलब")} →</span></button>`; }).join("") : `<p class="small">${L("No major yogas found.", "कोई बड़ा योग नहीं मिला।")}</p>`;
   $("yogas-all").innerHTML = Object.entries(D.YOGAS).map(([id, Y]) => `<div class="yc"><b>${esc(Y[0])}</b><span class="yh">${Y[1]}</span>${ids.has(id) ? ` <span class="tag">${L("in this chart", "इस कुंडली में")}</span>` : ""}<p class="why">${esc(Y[2])}</p></div>`).join("");
   const pc = R.pc, ti = pc.tithi % 15 === 14 ? (pc.paksha ? 15 : 14) : pc.tithi % 15;
   const prow = [[L("Vaar · वार", "वार"), D.VAAR[pc.vaar]], [L("Paksha · पक्ष", "पक्ष"), hiOn() ? [pc.paksha ? "कृष्ण पक्ष (घटता चंद्र)" : "शुक्ल पक्ष (बढ़ता चंद्र)", ""] : pc.paksha ? ["Krishna (waning)", "कृष्ण"] : ["Shukla (waxing)", "शुक्ल"]], [L("Tithi · तिथि", "तिथि"), D.TITHI[ti]], [L("Nakshatra · नक्षत्र", "नक्षत्र"), hiOn() ? [NAK_HI[r.Moon.nk], ""] : [NAK_RO[r.Moon.nk], NAK_HI[r.Moon.nk]]], [L("Yoga · योग", "योग"), D.YOGA27[pc.yoga]], [L("Karana · करण", "करण"), D.KARANA[pc.karana]], [L("Sunrise · सूर्योदय", "सूर्योदय"), [pc.sunrise ? fmtTime(pc.sunrise) : "—", ""]]];
@@ -512,40 +513,63 @@ function renderReport(R, A, yg) {
     ...occ(7).map(k => D.IN7[k]),
     L(`In your Navamsa, the marriage chart, the 7th house is ${SIGN[d9s7]}, ruled by ${nm(LORD[d9s7])}: tradition says your spouse carries ${D.KAR[LORD[d9s7]].theme}.`, `आपके नवांश यानी विवाह की कुंडली में सातवां भाव ${SIGN[d9s7]} है, जिसका स्वामी ${nm(LORD[d9s7])} है: परंपरा कहती है कि आपके जीवनसाथी में ${D.KAR[LORD[d9s7]].theme} की झलक होगी।`),
     L(`Your nakshatra in love: ${N.l}`, `प्रेम में आपका नक्षत्र: ${N.l}`),
-    ...body(m).slice(-1)], box: wins(m, L("When marriage is most likely", "विवाह का सबसे संभावित समय"))});
-  const c = la("career"), h10 = sgn(10);
+    T.VENUS_H[r.Venus.house],
+    ...body(m).slice(-1)], box: wins(m, L("When marriage is most likely", "विवाह का सबसे संभावित समय")), verdict: m.verdict, sum: m.paras[0].replace(/^(In short|संक्षेप में): /, "")});
+  const c = la("career"), h10 = sgn(10), mdl = R.md.lord, mdH = r[mdl].house, mdRules = OWN[mdl] ? OWN[mdl].map(s0 => hFromLag(R, s0)) : [];
+  const curWork = mdH === 10 || mdRules.includes(10) ? L(`Right now you are in ${D.PL[mdl].name}'s period, and ${nm(mdl)} is tied directly to your 10th house, so these are years when your career moves in a big way.`, `अभी आप ${D.PL[mdl].name} की दशा में हैं, और ${nm(mdl)} सीधे आपके दसवें भाव से जुड़ा है, इसलिए ये ऐसे साल हैं जब आपका करियर बड़ी छलांग लेता है।`)
+    : L(`Right now you are in ${D.PL[mdl].name}'s period. It works through your ${ORD(mdH)} house of ${D.HS[mdH]}, so your career is shaped by that side of life until ${fmtMon(R.md.end)}.`, `अभी आप ${D.PL[mdl].name} की दशा में हैं। यह आपके ${OH(mdH)} भाव (${D.HS[mdH]}) के ज़रिए काम करती है, इसलिए ${fmtMon(R.md.end)} तक आपका करियर जीवन के उसी पहलू से आकार लेता है।`);
   ch.push({id: "work", art: "stairs", tint: "mint", title: L("Career and work", "करियर और काम"), lead: T.WORK[h10], paras: [
     L(`Your 10th lord, ${nm(lordOf(R, 10))}, sits in your ${ORD(lordH(10))} house. `, `आपके दसवें भाव का स्वामी ${nm(lordOf(R, 10))} आपके ${OH(lordH(10))} भाव में है। `) + D.CAREER[lordH(10)],
     ...occ(10).map(k => T.IN10[k]),
     ...body(c).slice(1).filter(p => !/10th house itself|दसवें भाव में ही/.test(p)),
-    L(`Fields your nakshatra favours: ${N.w}`, `आपके नक्षत्र के हिसाब से अच्छे क्षेत्र: ${N.w}`)], box: wins(c, L("Your windows for a step up", "तरक्की के आपके समय"))});
+    T.SAT_H[r.Saturn.house],
+    curWork,
+    L(`Fields your nakshatra favours: ${N.w}`, `आपके नक्षत्र के हिसाब से अच्छे क्षेत्र: ${N.w}`)], box: wins(c, L("Your windows for a step up", "तरक्की के आपके समय")), verdict: c.verdict, sum: c.paras[0].replace(/^(In short|संक्षेप में): /, "")});
   const w = la("wealth");
-  ch.push({id: "money", art: "coins", tint: "butter", title: L("Money", "पैसा"), lead: w.paras[1], paras: [...occ(2).map(k => T.IN2[k]), ...w.paras.slice(2), w.paras[0].replace(/^(In short|संक्षेप में): /, L("All in all: ", "कुल मिलाकर: "))], box: wins(w, L("When money grows fastest", "जब पैसा सबसे तेज़ बढ़ता है"))});
+  ch.push({id: "money", art: "coins", tint: "butter", title: L("Money", "पैसा"), lead: w.paras[1], verdict: w.verdict, sum: w.paras[0].replace(/^(In short|संक्षेप में): /, ""), paras: [T.MONEY2[sgn(2)], ...occ(2).map(k => T.IN2[k]), ...w.paras.slice(2), w.paras[0].replace(/^(In short|संक्षेप में): /, L("All in all: ", "कुल मिलाकर: "))], box: wins(w, L("When money grows fastest", "जब पैसा सबसे तेज़ बढ़ता है"))});
+  const adsAhead = (lords, minAge, years, max) => { const out = [], from = Math.max(now.getTime(), R.birth.getTime() + minAge * YR), till = now.getTime() + years * YR;
+    R.das.forEach(md => md.ads.forEach(ad => { if (ad.end > from && ad.start < till && lords.includes(ad.lord)) out.push(L(`${fmtMon(new Date(Math.max(ad.start, from)))} – ${fmtMon(ad.end)}, age ${age(new Date(Math.max(ad.start, from)))} (${nm(md.lord)}–${nm(ad.lord)})`, `${fmtMon(new Date(Math.max(ad.start, from)))} – ${fmtMon(ad.end)}, उम्र ${age(new Date(Math.max(ad.start, from)))} (${nm(md.lord)}–${nm(ad.lord)})`)); }));
+    return out.slice(0, max || 4); };
+  const ELEM = [["Fire signs run hot: cooling food, enough water and not overworking protect you.", "अग्नि राशि का शरीर गर्म रहता है: ठंडी तासीर का खाना, भरपूर पानी और ज़रूरत से ज़्यादा काम न करना आपकी रक्षा करते हैं।"], ["Earth signs slow down when they stop moving: daily walks, stretching and a light dinner keep you well.", "पृथ्वी राशि का शरीर रुकने पर सुस्त पड़ता है: रोज़ टहलना, स्ट्रेचिंग और हल्का रात का खाना आपको ठीक रखते हैं।"], ["Air signs burn nervous energy: regular sleep, breathing exercises and fewer screens calm your system.", "वायु राशि का शरीर नसों की ऊर्जा जलाता है: नियमित नींद, प्राणायाम और कम स्क्रीन आपके शरीर को शांत करते हैं।"], ["Water signs absorb stress: calm company, warm meals and time near water or nature restore you.", "जल राशि का शरीर तनाव सोख लेता है: शांत संगत, गर्म खाना और पानी या प्रकृति के पास समय आपको फिर से ताज़ा करते हैं।"]][R.lag % 4];
   const SP = saturnPlan(R), h6 = sgn(6), ill = [6, 8].flatMap(h => occ(h).map(k => L(`${nm(k)} in your ${ORD(h)} house points to ${T.HB[k]}.`, `${OH(h)} भाव में ${nm(k)} ${T.HB[k]} की ओर इशारा करता है।`)));
   const moonHit = dignity("Moon", R.moonS) === "debilitated" || ["Saturn", "Rahu", "Ketu"].some(k => r[k].s === R.moonS);
   const ssB = SP.cur || SP.next;
-  ch.push({id: "health", art: "lotus", tint: "mint", title: L("Health", "सेहत"), lead: LG.h, paras: [
+  ch.push({id: "health", art: "lotus", tint: "mint", title: L("Health", "सेहत"), lead: LG.h, sum: L(`Watch your ${T.BODY[h6]}` + (ill.length ? `, and the areas your 6th and 8th house planets point to.` : "."), `अपने ${T.BODY[h6]} का ध्यान रखें` + (ill.length ? `, और उन बातों का भी जिनकी ओर छठे और आठवें भाव के ग्रह इशारा करते हैं।` : "।")), paras: [
+    ["exalted", "own sign"].includes(dignity("Sun", r.Sun.s)) ? L("Your Sun is strong, which gives good vitality and fast recovery.", "आपका सूर्य मज़बूत है, जो अच्छी जीवन-शक्ति और जल्दी ठीक होने की क्षमता देता है।") : dignity("Sun", r.Sun.s) === "debilitated" ? L("Your Sun is weak, so energy dips easily; regular sleep, morning sunlight and checkups matter more for you.", "आपका सूर्य कमज़ोर है, इसलिए ऊर्जा जल्दी गिरती है; नियमित नींद, सुबह की धूप और जांच आपके लिए ज़्यादा ज़रूरी हैं।") : L("Your Sun, the planet of vitality, is moderately placed: your energy is decent but needs looking after.", "आपका सूर्य, यानी जीवन-शक्ति का ग्रह, ठीक-ठाक स्थिति में है: आपकी ऊर्जा अच्छी है पर उसका ध्यान रखना ज़रूरी है।"),
     L(`Your 6th house, the house of illness, falls in ${SIGN[h6]}, so keep an eye on your ${T.BODY[h6]}.`, `आपका छठा भाव, यानी रोग का भाव, ${SIGN[h6]} राशि में है, इसलिए अपने ${T.BODY[h6]} का ध्यान रखें।`),
     ...ill,
     moonHit ? L("Your Moon is under pressure in your chart, so stress shows up in your body quickly; sleep, routine and calm people around you are medicine for you.", "आपकी कुंडली में चंद्र दबाव में है, इसलिए तनाव जल्दी शरीर पर दिखता है; नींद, नियमित दिनचर्या और शांत लोग आपके लिए दवा हैं।") : L("Your Moon is reasonably placed, so your mind recovers well from stress.", "आपका चंद्र ठीक स्थिति में है, इसलिए आपका मन तनाव से अच्छी तरह उबर जाता है।"),
+    L(ELEM[0], ELEM[1]),
+    (() => { const hw = adsAhead([lordOf(R, 6), lordOf(R, 8)], 0, 12, 3); return hw.length ? L("Periods to be careful about your health (sub-periods of your 6th and 8th lords): ", "सेहत को लेकर सावधानी के समय (छठे और आठवें भाव के स्वामियों की अंतर्दशाएं): ") + hw.join("; ") + L(".", "।") : ""; })(),
     ssB ? L(`Take extra care of your health during Sade Sati, ${fmtMon(new Date(ssB.start))} to ${fmtMon(new Date(ssB.end))} (age ${age(new Date(ssB.start))} to ${age(new Date(ssB.end))}).`, `साढ़ेसाती के दौरान, ${fmtMon(new Date(ssB.start))} से ${fmtMon(new Date(ssB.end))} तक (उम्र ${age(new Date(ssB.start))} से ${age(new Date(ssB.end))}), सेहत का खास ध्यान रखें।`) : ""].filter(Boolean)});
   const L5 = lordOf(R, 5), jd = dignity("Jupiter", r.Jupiter.s), d24 = analyze(R, "D24");
-  ch.push({id: "learn", art: "book", tint: "sky", title: L("Education and mind", "शिक्षा और बुद्धि"), lead: T.MERC[r.Mercury.s], paras: [
+  ch.push({id: "learn", art: "book", tint: "sky", title: L("Education and mind", "शिक्षा और बुद्धि"), lead: T.MERC[r.Mercury.s], sum: T.MERC[r.Mercury.s], paras: [
+    L(`Subjects that suit you: ${list([D.FIELD2.Mercury, D.FIELD2[L5]].filter((v, i, a) => a.indexOf(v) === i))}.`, `आपके लिए अच्छे विषय: ${list([D.FIELD2.Mercury, D.FIELD2[L5]].filter((v, i, a) => a.indexOf(v) === i))}।`),
     T.EDU5[lordH(5)],
     L(`Guru, the planet of higher learning, is in ${SIGN[r.Jupiter.s]}${dP("Jupiter", r.Jupiter.s)}` + (jd === "exalted" || jd === "own sign" ? ", which gives real depth of knowledge and good teachers." : jd === "debilitated" ? ", so formal learning takes extra effort and the right teacher matters a lot." : "."), `ऊंचे ज्ञान का ग्रह गुरु ${SIGN[r.Jupiter.s]} राशि में है${dP("Jupiter", r.Jupiter.s)}` + (jd === "exalted" || jd === "own sign" ? ", जो ज्ञान की असली गहराई और अच्छे शिक्षक देता है।" : jd === "debilitated" ? ", इसलिए औपचारिक पढ़ाई में ज़्यादा मेहनत लगती है और सही शिक्षक बहुत मायने रखता है।" : "।")),
-    L("Your education chart (D24) in one line: ", "एक पंक्ति में आपकी शिक्षा की कुंडली (D24): ") + d24.short]});
-  ch.push({id: "family", art: "house", tint: "butter", title: L("Family", "परिवार"), lead: T.MOTHER[lordH(4)], paras: [T.FATHER[r.Sun.house], T.SIB[r.Mars.house], T.CHILD[r.Jupiter.house]]});
+    L("Your education chart (D24) in one line: ", "एक पंक्ति में आपकी शिक्षा की कुंडली (D24): ") + d24.short,
+    L(`Your 4th house, of schooling and early learning, is ruled by ${nm(lordOf(R, 4))}, which sits in your ${ORD(lordH(4))} house: your early education is shaped by ${D.HT[lordH(4)]}.`, `आपके चौथे भाव (स्कूली और शुरुआती पढ़ाई) का स्वामी ${nm(lordOf(R, 4))} आपके ${OH(lordH(4))} भाव में है: आपकी शुरुआती पढ़ाई ${D.HT[lordH(4)]} से आकार लेती है।`),
+    L(`Your nakshatra points to these directions: ${N.w}`, `आपका नक्षत्र इन दिशाओं की ओर इशारा करता है: ${N.w}`),
+    (() => { const sw = adsAhead(["Mercury", "Jupiter", L5], 0, 12, 4); return sw.length ? L("Good windows for study, exams and new skills: ", "पढ़ाई, परीक्षा और नए हुनर के लिए अच्छे समय: ") + sw.join("; ") + L(".", "।") : ""; })()]});
+  ch.push({id: "family", art: "house", tint: "butter", title: L("Family", "परिवार"), lead: T.MOTHER[lordH(4)], sum: T.MOTHER[lordH(4)], paras: [
+    L(`Your Moon, which stands for your mother, is in ${SIGN[R.moonS]}${dP("Moon", R.moonS)}` + (["exalted", "own sign"].includes(dignity("Moon", R.moonS)) ? ", a sign of a strong, caring bond with her." : dignity("Moon", R.moonS) === "debilitated" ? ", so your mother's health or happiness may need extra care." : "."), `आपका चंद्र, जो आपकी मां का कारक है, ${SIGN[R.moonS]} राशि में है${dP("Moon", R.moonS)}` + (["exalted", "own sign"].includes(dignity("Moon", R.moonS)) ? ", जो उनसे मज़बूत, स्नेह भरे रिश्ते का संकेत है।" : dignity("Moon", R.moonS) === "debilitated" ? ", इसलिए मां की सेहत या खुशी पर ज़्यादा ध्यान देने की ज़रूरत हो सकती है।" : "।")),
+    T.FATHER[r.Sun.house], T.SIB[r.Mars.house], T.CHILD[r.Jupiter.house],
+    (() => { const cw = adsAhead(["Jupiter", lordOf(R, 5)], 24, 25, 3); return cw.length ? L("Likely windows for children: ", "संतान के संभावित समय: ") + cw.join("; ") + L(".", "।") : ""; })(),
+    (() => { const pw = adsAhead([lordOf(R, 4), "Mars"], 22, 20, 3); return pw.length ? L("Good windows for buying property or a vehicle: ", "संपत्ति या वाहन खरीदने के अच्छे समय: ") + pw.join("; ") + L(".", "।") : ""; })(),
+    L(`Your 4th house of home falls in ${SIGN[sgn(4)]}, ruled by ${nm(lordOf(R, 4))}, which sits in your ${ORD(lordH(4))} house: home life is coloured by ${D.HT[lordH(4)]}.`, `घर का आपका चौथा भाव ${SIGN[sgn(4)]} राशि में है, जिसका स्वामी ${nm(lordOf(R, 4))} आपके ${OH(lordH(4))} भाव में है: घर का जीवन ${D.HT[lordH(4)]} से रंगा रहता है।`)]});
   const ahead = R.das.filter(d => d.end > now && age(d.start) < 80), tone = d => PR.tone(PR.score(R, A, d.lord));
   const best = ahead.slice().sort((a, b) => PR.score(R, A, b.lord) - PR.score(R, A, a.lord))[0], worst = ahead.slice().sort((a, b) => PR.score(R, A, a.lord) - PR.score(R, A, b.lord))[0];
-  ch.push({id: "ahead", art: "road", tint: "sky", title: L("The years ahead", "आने वाले साल"),
+  ch.push({id: "ahead", art: "road", tint: "sky", title: L("The years ahead", "आने वाले साल"), sum: L(`Best stretch: ${D.PL[best.lord].name}'s period, age ${age(best.start > now ? best.start : now)}–${age(best.end)}.`, `सबसे अच्छा समय: ${D.PL[best.lord].name} की दशा, उम्र ${age(best.start > now ? best.start : now)}–${age(best.end)}।`),
     lead: L(`Your strongest stretch ahead is ${D.PL[best.lord].name}'s period, from age ${age(best.start > now ? best.start : now)} to ${age(best.end)}. ${tone(worst).cls === "test" ? "The one that will test you most" : "The slowest and most demanding one"} is ${D.PL[worst.lord].name}'s, from age ${age(worst.start > now ? worst.start : now)} to ${age(worst.end)}.`, `आपका सबसे मज़बूत समय ${D.PL[best.lord].name} की दशा है, उम्र ${age(best.start > now ? best.start : now)} से ${age(best.end)} तक। ${tone(worst).cls === "test" ? "सबसे ज़्यादा परीक्षा" : "सबसे धीमी और सबसे ज़्यादा मेहनत"} ${D.PL[worst.lord].name} की दशा ${tone(worst).cls === "test" ? "लेगी" : "मांगेगी"}, उम्र ${age(worst.start > now ? worst.start : now)} से ${age(worst.end)} तक।`),
     paras: ahead.map(d => { const t = tone(d), P = D.PL[d.lord], hh = r[d.lord].house; return `<b>${d === R.md ? L(`Now until age ${age(d.end)}`, `अभी से उम्र ${age(d.end)} तक`) : L(`Age ${age(d.start)}–${age(d.end)}`, `उम्र ${age(d.start)}–${age(d.end)}`)} · ${esc(P.name)}</b> ${esc(L(`${P.years.charAt(0).toUpperCase() + P.years.slice(1)}: ${P.gist}, mostly through ${D.AREA[hh]}. ${D.TONE_P[t.cls]}`, `${P.years}: ${P.gist}, ज़्यादातर ${D.AREA[hh]} के ज़रिए। ${D.TONE_P[t.cls]}`))}`; }), html: true});
-  $("rtoc").innerHTML = ch.map(x => `<a href="#rp-${x.id}">${esc(x.title)}</a>`).join("");
-  $("rp").innerHTML = ch.map(x => {
-    const ps = x.paras.filter(Boolean).map(p => `<p>${x.html ? p : esc(p)}</p>`), shown = ps.slice(0, 2).join(""), rest = ps.slice(2).join("");
-    const box = x.box ? `<div class="wins"><b>${esc(x.box.head)}</b><ul>${x.box.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul></div>` : "";
-    return `<article class="rch" id="rp-${x.id}"><div class="rch-art">${ART.draw(x.art, x.tint, "reveal")}</div><h3>${esc(x.title)}</h3><p class="rlead">${esc(x.lead)}</p>${shown}${rest || box ? `<details class="rmore"><summary>${L("Keep reading", "आगे पढ़ें")}</summary>${rest}${box}</details>` : ""}</article>`;
-  }).join("");
+  R.report = ch;
+  const body2 = x => x.paras.filter(Boolean).map(p => `<p>${x.html ? p : esc(p)}</p>`).join("") + (x.box ? `<div class="wins"><b>${esc(x.box.head)}</b><ul>${x.box.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul></div>` : "");
+  const who = ch[0], rest = ch.slice(1), VT = {Strong: "rise", Good: "good", Mixed: "mixed", "Needs care": "test"};
+  $("rtoc").innerHTML = "";
+  $("rp").innerHTML = `<article class="rch" id="rp-${who.id}"><div class="rch-art">${ART.draw(who.art, who.tint, "reveal")}</div><h3>${esc(who.title)}</h3><p class="rlead">${esc(who.lead)}</p>${body2(who)}</article>
+<h3 class="rgrid-h">${L("Your life, area by area", "आपका जीवन, क्षेत्र दर क्षेत्र")}</h3><p class="small rgrid-s">${L("Tap any card to read the full chapter.", "पूरा अध्याय पढ़ने के लिए किसी भी कार्ड पर टैप करें।")}</p>
+<div class="rcards">${rest.map((x, i) => `<button type="button" class="rcard" data-rch="${i + 1}">${ART.draw(x.art, x.tint, "reveal")}<b>${esc(x.title)}</b>${x.verdict ? `<span class="tone ${VT[x.verdict]}">${PR.vlabel(x.verdict)}</span>` : ""}<p>${esc(x.sum.charAt(0).toUpperCase() + x.sum.slice(1))}</p><span class="more-link">${L("Read the chapter", "अध्याय पढ़ें")} →</span></button>`).join("")}</div>`;
+  R.reportBody = body2;
   revealArt();
 }
 
@@ -556,11 +580,6 @@ function renderPredictions(R, yg) {
   const nextAd = R.md.ads[R.md.ads.indexOf(R.ad) + 1] || (R.das[R.das.indexOf(R.md) + 1] || {}).ads?.[0];
   renderStory(R, A, cur, adl, tr, nextAd, yg);
   renderReport(R, A, yg);
-  const LART = {career: "stairs", marriage: "rings", wealth: "coins"}, LT = {career: "mint", marriage: "blush", wealth: "butter"};
-  $("life-cards").innerHTML = PR.lifeAreas(R, A, yg).map(La => `<article class="lc">${ART.draw(LART[La.id], LT[La.id], "reveal lc-art")}<h3>${esc(La.title)} <span class="hh">${La.hi}</span></h3><span class="tone ${{Strong: "rise", Good: "good", Mixed: "mixed", "Needs care": "test"}[La.verdict]}">${PR.vlabel(La.verdict)}</span>
-<p class="lead2">${esc(La.paras[0].replace(/^(In short|संक्षेप में): /, "").replace(/^./, c => c.toUpperCase()))}</p>
-${La.wins.length ? `<div class="wins"><b>${L("When it matters most", "सबसे अहम समय")}</b><ul>${La.wins.map(w => `<li>${esc(w)}</li>`).join("")}</ul></div>` : ""}
-<details class="why"><summary>${L("Why the chart says this", "कुंडली ऐसा क्यों कहती है")}</summary>${La.paras.slice(1).map(p => `<p>${esc(p)}</p>`).join("")}<p class="basis">${L("Based on", "आधार")}: ${esc(La.basis)}</p></details></article>`).join("");
   if (!mdSel || !R.das.some(d => d.lord === mdSel && (d.start - R.birth) / YR < 90)) mdSel = R.md.lord;
   const yrs = d => (d.end - d.start) / YR;
   const ageAt = d => (d - R.birth) / YR, life = R.das.filter(d => ageAt(d.start) < 90);
@@ -577,12 +596,18 @@ ${La.wins.length ? `<div class="wins"><b>${L("When it matters most", "सबस�
     const Ln = PR.adLine(R, A, md, ad), st = sepFor(ad), c = st === "now";
     let sep = "";
     if (md === R.md && st !== lastSep) { sep = `<p class="adsep ${st}">${{past: L("Earlier", "पहले"), now: L("Now", "अभी"), next: L("Ahead", "आगे")}[st]}</p>`; lastSep = st; }
-    return sep + `<div class="ad${c ? " cur" : ""}${md === R.md && st === "past" ? " past" : ""}"><header><b>${nm(md.lord)}–${nm(ad.lord)}</b><span>${esc(Ln.when)} · ${L("age", "उम्र")} ${Math.max(0, Math.floor((ad.start - R.birth) / YR))}</span><span class="tag">${Ln.tone.short}</span>${c ? `<span class="tag">${L("now", "अभी")}</span>` : ""}</header><p>${esc(Ln.text)}</p></div>`;
+    const ak = ad.lord, ah = R.r[ak].house, aR = OWN[ak] ? OWN[ak].map(s0 => hFromLag(R, s0)) : [], K = D.KAR[ak], months = Math.max(1, Math.round((ad.end - ad.start) / (YR / 12)));
+    const more = [L(`For about ${months} months, ${nm(ak)} (${D.PL[ak].short}) takes the wheel inside ${nm(md.lord)}'s bigger period. In your chart ${nm(ak)} sits in your ${ORD(ah)} house, so ${D.HT[ah]} come into sharp focus.` + (aR.length ? ` It also rules your ${list(aR.map(ORD))} house, so ${list(aR.map(q => D.HS[q]))} get stirred up too.` : ""), `लगभग ${months} महीनों के लिए ${nm(md.lord)} की बड़ी दशा के भीतर ${nm(ak)} (${D.PL[ak].short}) कमान संभालता है। आपकी कुंडली में ${nm(ak)} आपके ${OH(ah)} भाव में है, इसलिए ${D.HT[ah]} पर खास ध्यान रहता है।` + (aR.length ? ` यह आपके ${list(aR.map(OH))} भाव का भी स्वामी है, इसलिए ${list(aR.map(q => D.HS[q]))} के मामले भी हिलते-डुलते हैं।` : "")),
+      Ln.rel + " " + Ln.tone.line,
+      L(`Do: ${K.do} ${D.HDO[ah]}`, `क्या करें: ${K.do} ${D.HDO[ah]}`),
+      L(`Avoid: ${K.watch.charAt(0).toLowerCase() + K.watch.slice(1)} Keep an eye on ${D.HW[ah]}.`, `किनसे बचें: ${K.watch} ${D.HW[ah]} का ध्यान रखें।`)];
+    return sep + `<details class="ad${c ? " cur" : ""}${md === R.md && st === "past" ? " past" : ""}"${c ? " open" : ""}><summary><header><b>${nm(md.lord)}–${nm(ak)}</b><span>${esc(Ln.when)} · ${L("age", "उम्र")} ${Math.max(0, Math.floor((ad.start - R.birth) / YR))}</span><span class="tag">${Ln.tone.short}</span>${c ? `<span class="tag">${L("now", "अभी")}</span>` : ""}</header><p>${esc(Ln.open)}</p></summary>${more.map(p => `<p>${esc(p)}</p>`).join("")}</details>`;
   }).join("");
   $("md-read").innerHTML = `<div class="ch-art r">${ART.planet(md.lord, "butter", "reveal")}</div><p class="meta">${esc(X.when)} · ${esc(X.ages)}</p><h3>${esc(hiOn() ? PLm.years : PLm.years.replace("Your ", "The "))} <span class="h3h">${X.hi}</span></h3><span class="tone ${X.tone.cls}">${X.tone.label}</span>
 <p class="lead">${esc(L(`During ${PLm.name}'s period, ${PLm.gist}. In your chart it plays out mostly in ${D.AREA[hmd]}. ${D.TONE_P[X.tone.cls]}`, `${PLm.name} की दशा में ${PLm.gist}। आपकी कुंडली में इसका असर ज़्यादातर ${D.AREA[hmd]} में दिखता है। ${D.TONE_P[X.tone.cls]}`))}</p>
+<div class="mdstory">${X.paras.map(p => `<p>${esc(p)}</p>`).join("")}<p>${esc(L(`What to expect: ${D.KAR[md.lord].theme} will be the theme of these ${Math.round((md.end - md.start) / YR)} years. ${D.HDO[hmd]} At the same time, ${D.KAR[md.lord].watch.charAt(0).toLowerCase() + D.KAR[md.lord].watch.slice(1)}`, `क्या उम्मीद रखें: इन ${Math.round((md.end - md.start) / YR)} सालों का विषय ${D.KAR[md.lord].theme} रहेगा। ${D.HDO[hmd]} साथ ही, इनसे बचें: ${D.KAR[md.lord].watch}`))}</p></div>
 <div class="dw"><div class="do"><b>${L("Make the most of it", "इसका पूरा लाभ लें")}</b><ul>${X.dos.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div><div class="wt"><b>${L("Watch for", "इनसे सावधान")}</b><ul>${X.watch.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></div>
-${soonHTML}<details class="why"><summary>${L("The astrology behind this period", "इस दशा के पीछे का ज्योतिष")}</summary>${X.paras.map(p => `<p>${esc(p)}</p>`).join("")}<p class="basis">${L("Based on", "आधार")}: ${esc(X.basis)}</p></details>` + `<h3 style="font-size:28px;margin-top:22px">${L("Sub-periods", "अंतर्दशाएं")} <span class="h3h">अंतर्दशा</span></h3><div class="ads adscroll" id="ads" data-lenis-prevent>` + adHTML + "</div>";
+${soonHTML}<p class="basis">${L("Based on", "आधार")}: ${esc(X.basis)}</p>` + `<h3 style="font-size:28px;margin-top:22px">${L("Sub-periods", "अंतर्दशाएं")} <span class="h3h">अंतर्दशा</span></h3><p class="small" style="margin:0 0 6px">${L("Tap any sub-period to read it in full.", "पूरा पढ़ने के लिए किसी भी अंतर्दशा पर टैप करें।")}</p><div class="ads adscroll" id="ads" data-lenis-prevent>` + adHTML + "</div>";
   const box = $("ads"), curAd = box.querySelector(".ad.cur");
   if (curAd) requestAnimationFrame(() => { box.style.scrollBehavior = "auto"; box.scrollTop = curAd.offsetTop - box.offsetTop - (box.clientHeight - curAd.offsetHeight) / 2; box.style.scrollBehavior = ""; });
   revealArt();
@@ -637,6 +662,38 @@ $("milan-dlg").addEventListener("close", () => { const ln = Story.lenis(); if (l
 $("milan-x").addEventListener("click", () => $("milan-dlg").close());
 $("milan-dlg").addEventListener("click", e => { if (e.target === $("milan-dlg")) $("milan-dlg").close(); });
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-milan]"); if (b) { e.preventDefault(); if (b.tagName === "A") Story.goTo($("charts")); setTimeout(openMilan, b.tagName === "A" ? 700 : 0); } });
+
+/* One shared pop-up for yogas and report chapters. */
+function openPop(html) {
+  $("pop-body").innerHTML = html;
+  const d = $("pop"); if (!d.open) { d.showModal(); const ln = Story.lenis(); if (ln) ln.stop(); }
+  d.scrollTop = 0; revealArt();
+}
+$("pop").addEventListener("close", () => { const ln = Story.lenis(); if (ln) ln.start(); });
+$("pop-x").addEventListener("click", () => $("pop").close());
+$("pop").addEventListener("click", e => { if (e.target === $("pop")) $("pop").close(); });
+function yogaPop(y) {
+  const R = res, Y = D.YOGAS[y.id], now = new Date(), age = d => Math.max(0, Math.floor((d - R.birth) / YR));
+  const YPL = {gaja: ["Moon", "Jupiter"], budh: ["Sun", "Mercury"], ruchaka: ["Mars"], bhadra: ["Mercury"], hamsa: ["Jupiter"], malavya: ["Venus"], shasha: ["Saturn"], chandramangal: ["Moon", "Mars"], kemadruma: ["Moon"], saraswati: ["Jupiter", "Venus", "Mercury"], chandal: ["Jupiter"], shakata: ["Moon", "Jupiter"]}[y.id] || [];
+  const ks = SEVEN.concat(["Rahu", "Ketu"]).filter(k => YPL.includes(k) || y.detail.includes(PN[k][0]) || y.detail.includes(PN[k][1]) || (k === "Sun" && /\bSun\b|सूर्य/.test(y.detail)) || (k === "Moon" && /\bMoon\b|चंद्र/.test(y.detail)));
+  const pl = ks.map(k => `<li><b>${nm(k)}</b>: ${SIGN[R.r[k].s]}, ${L(`${ORD(R.r[k].house)} house`, `${OH(R.r[k].house)} भाव`)}${dignity(k, R.r[k].s) ? ", " + dPhrase(dignity(k, R.r[k].s)) : ""}</li>`).join("");
+  const win = [];
+  R.das.forEach(md => { if (md.end <= now) return; if (ks.includes(md.lord)) win.push({s: md.start, t: L(`${D.PL[md.lord].name}'s main period: ${fmtMon(md.start > now ? md.start : now)} – ${fmtMon(md.end)}, age ${age(md.start > now ? md.start : now)}–${age(md.end)}`, `${D.PL[md.lord].name} की महादशा: ${fmtMon(md.start > now ? md.start : now)} – ${fmtMon(md.end)}, उम्र ${age(md.start > now ? md.start : now)}–${age(md.end)}`)});
+    md.ads.forEach(ad => { if (ad.end > now && ks.includes(ad.lord) && !ks.includes(md.lord)) win.push({s: ad.start, t: L(`${nm(md.lord)}–${nm(ad.lord)} sub-period: ${fmtMon(ad.start > now ? ad.start : now)} – ${fmtMon(ad.end)}, age ${age(ad.start > now ? ad.start : now)}`, `${nm(md.lord)}–${nm(ad.lord)} अंतर्दशा: ${fmtMon(ad.start > now ? ad.start : now)} – ${fmtMon(ad.end)}, उम्र ${age(ad.start > now ? ad.start : now)}`)}); }); });
+  win.sort((a, b) => a.s - b.s);
+  const warn = ["kemadruma", "grahan", "chandal", "shakata"].includes(y.id);
+  return `<p class="pop-kick">${L("Yoga in your chart", "आपकी कुंडली का योग")}</p><h2>${esc(Y[0])} ${hiOn() ? "" : `<span class="h">${Y[1]}</span>`}</h2>
+<span class="tone ${warn ? "test" : "rise"}">${warn ? L("A challenging yoga", "चुनौती भरा योग") : L("A helpful yoga", "शुभ योग")}</span>
+<h3>${L("What it is and how it works", "यह क्या है और कैसे काम करता है")}</h3><p>${esc(YDET[hiOn() ? "hi" : "en"][y.id])}</p>
+<h3>${L("How it forms in your chart", "आपकी कुंडली में यह कैसे बनता है")}</h3><p>${esc(y.detail)}</p>${pl ? `<ul>${pl}</ul>` : ""}
+${win.length ? `<h3>${L("When you will feel it most", "इसका असर सबसे ज़्यादा कब होगा")}</h3><p>${L("A yoga gives its results in the periods of the planets that form it. Your coming windows:", "योग अपने फल उन्हीं ग्रहों की दशाओं में देता है जो इसे बनाते हैं। आपके आने वाले समय:")}</p><ul>${win.slice(0, 5).map(w => `<li>${esc(w.t)}</li>`).join("")}</ul>` : ""}`;
+}
+document.addEventListener("click", e => {
+  const yb = e.target.closest && e.target.closest("[data-yoga]");
+  if (yb && res && res.yg) { openPop(yogaPop(res.yg[+yb.dataset.yoga])); return; }
+  const rc = e.target.closest && e.target.closest("[data-rch]");
+  if (rc && res && res.report) { const x = res.report[+rc.dataset.rch]; openPop(`<div class="pop-art">${ART.draw(x.art, x.tint, "reveal")}</div><p class="pop-kick">${L("Your full report", "आपका पूरा फलादेश")}</p><h2>${esc(x.title)}</h2><p class="rlead">${esc(x.lead)}</p>${res.reportBody(x)}`); }
+});
 
 function run(inp, off) {
   try { res = compute(inp, off); render(); }
